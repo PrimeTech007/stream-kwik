@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mobile Cinema Room (Portrait) — Stream Kwik</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-hover': '#244ECC',
+        'secondary-teal': '#18A999',
+        'reaction-coral': '#FF795D',
+        'success': '#159B83',
+        'warning': '#E7A23B',
+        'error': '#DC5555',
+        'light-primary': '#315FEA',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF3FF',
+        'light-on-primary-container': '#001551',
+        'light-secondary': '#006B60',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#B4FFF2',
+        'light-on-secondary-container': '#00201C',
+        'light-tertiary': '#FF795D',
+        'light-on-tertiary': '#3E0500',
+        'light-tertiary-container': '#FFEDE9',
+        'light-on-tertiary-container': '#640D00',
+        'light-background': '#F7F8FC',
+        'light-on-background': '#182438',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#182438',
+        'light-surface-variant': '#EEF3FF',
+        'light-on-surface-variant': '#525F73',
+        'light-text-secondary': '#68758A',
+        'light-outline': '#E5EAF1',
+        'light-outline-variant': '#D6E3FB',
+        'light-player-surface': '#0F1C2D',
+        'light-on-player-surface': '#FFFFFF',
+        'dark-primary': '#90A7FF',
+        'dark-on-primary': '#002780',
+        'dark-primary-container': '#0039B3',
+        'dark-on-primary-container': '#DCE1FF',
+        'dark-secondary': '#5EDAC8',
+        'dark-on-secondary': '#003731',
+        'dark-secondary-container': '#005048',
+        'dark-on-secondary-container': '#B4FFF2',
+        'dark-tertiary': '#FFB4A4',
+        'dark-on-tertiary': '#640D00',
+        'dark-tertiary-container': '#86210D',
+        'dark-on-tertiary-container': '#FFDAD3',
+        'dark-background': '#0F1C2D',
+        'dark-on-background': '#EBF1FF',
+        'dark-surface': '#182438',
+        'dark-on-surface': '#EBF1FF',
+        'dark-surface-variant': '#243143',
+        'dark-on-surface-variant': '#BAC7DF',
+        'dark-text-secondary': '#9FACC3',
+        'dark-outline': '#3B475B',
+        'dark-outline-variant': '#243143',
+        'dark-player-surface': '#000000',
+        'dark-on-player-surface': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Afacad Flux"', 'sans-serif'],
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Radio Canada Big"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@500;600;700&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'FILL' 0, 'wght' 400; }
+    .material-symbols-outlined.filled { font-variation-settings: 'FILL' 1, 'wght' 400; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col gap-2 pb-[env(safe-area-inset-bottom)]" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Compact Room Header (Consistent with Desktop Shell) -->
+    <header class="bg-light-surface border-b border-light-outline px-gutter-md py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" aria-label="Leave room" class="inline-flex items-center justify-center w-11 h-11 rounded-md text-light-on-surface hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">
+          <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+        </button>
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBljIViZ-VVuwZDBodJD1UCTBSwbsN-_jwgUbCizIjYSg4Tt85DMD_AKdHhkDafYDclsxA139W2TrB_Ep36yh7z_6Uv_vF5VssYlNLIE3lnCzc4Vk5DuYrC6JDrCPE0MjphnwZX65hnyPxKn9Fne8xf5yCl_u4IkjPyCmZVD2dVqn6H8ZhM_QEp-P10_ylOESxS-4BpM4jUWHRoKIOxz1MDfvnRPNQJWv6O3In0VJeHC1Q-58YB9thM6_E" alt="Stream Kwik" class="w-8 h-8 rounded-md object-cover shrink-0">
+        <div class="min-w-0">
+          <h1 class="font-headline text-title-md text-light-on-surface truncate">Friday Night Cinema</h1>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-secondary-teal" aria-hidden="true"></span>
+            <span class="font-label text-label-md text-light-secondary">Synced · KWIK-84</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="mobileCopyBtn" type="button" aria-label="Copy invite link" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-light-primary-container text-light-on-primary-container hover:bg-light-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[20px]">link</span>
+        </button>
+        <button type="button" aria-label="Audio and subtitle settings" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-light-surface border border-light-outline text-light-on-surface hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[20px]">tune</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Unobstructed 16:9 Video Player at Top (Scrub + Fullscreen only; Play/Pause moved to thumb zone) -->
+    <section aria-label="Video player" class="relative w-full aspect-video bg-light-player-surface">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrDZ_912qDN1nb05Ba5bT0mMInAH_Wqx2sMXes2dt7YyZQ2CnJPyPup9JZenOObn50z7hjgDvnCe0_gCHWVDfSEjGJ_V2fDT1qrlKzUno97vovuVN5P8ibAf_xj78n-IyHZpg18KX9cPhh0uQlFhSwoYJ7_mry49v1QyXaoNo6TvQA4x7LmGtOsFLAjq4nyU1pSt_jfcx7q7ZwgopZ8zidYVyE05OyXSsYF_ocSuAKnVJS63FWqMdlfkh6GU" alt="Tides of Horizon playing" class="w-full h-full object-cover">
+
+      <!-- Subtle Top-Left Host Device Pill -->
+      <div class="absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-light-player-surface/80 text-light-on-player-surface flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[14px] text-secondary-teal" aria-hidden="true">laptop_mac</span>
+        <span class="font-label text-label-md">Host: Maya</span>
+      </div>
+
+      <!-- Subtle Top-Right CC & Connection Pill -->
+      <div class="absolute top-2.5 right-3 flex items-center gap-1.5">
+        <button type="button" aria-label="Toggle subtitles" class="px-2.5 py-1 rounded-full bg-light-player-surface/80 text-light-on-player-surface font-label text-label-md">CC: EN</button>
+      </div>
+
+      <!-- Bottom Scrubber & Fullscreen -->
+      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-light-player-surface via-light-player-surface/80 to-transparent pt-6 pb-2 px-gutter-md flex items-center gap-2.5">
+        <span class="font-mono text-mono-sm text-light-on-player-surface tabular-nums">01:14:28</span>
+        <div class="relative flex-1 h-2 bg-light-on-player-surface/30 rounded-full flex items-center" role="slider" aria-label="Playback timeline" aria-valuemin="0" aria-valuemax="7510" aria-valuenow="4468">
+          <div class="h-full w-[59%] bg-light-primary rounded-full flex items-center justify-end">
+            <span class="w-3.5 h-3.5 rounded-full bg-light-surface border-2 border-light-primary -mr-1.5"></span>
+          </div>
+        </div>
+        <span class="font-mono text-mono-sm text-light-on-player-surface tabular-nums">02:05:10</span>
+        <button type="button" aria-label="Rotate to landscape fullscreen" class="inline-flex items-center justify-center w-11 h-11 -mr-2 rounded-full text-light-on-player-surface">
+          <span class="material-symbols-outlined text-[20px]">fullscreen</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Thumb-Reachable Transport, Voice & Participant Strip -->
+    <section class="bg-light-surface border-y border-light-outline px-gutter-md py-3 flex flex-col gap-3">
+      <!-- Row 1: Easy-to-Reach Playback Transport + Voice Mic (48px touch targets) -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button type="button" aria-label="Rewind 10 seconds" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-background border border-light-outline text-light-on-surface hover:bg-light-primary-container">
+            <span class="material-symbols-outlined text-[22px]">replay_10</span>
+          </button>
+          <button id="mobilePlayBtn" type="button" aria-label="Pause playback" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-primary text-light-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+            <span id="mobilePlayIcon" class="material-symbols-outlined filled text-[26px]">pause</span>
+          </button>
+          <button type="button" aria-label="Forward 10 seconds" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-background border border-light-outline text-light-on-surface hover:bg-light-primary-container">
+            <span class="material-symbols-outlined text-[22px]">forward_10</span>
+          </button>
+        </div>
+
+        <!-- Always-Available Voice Toggle (Never Interrupts Video) -->
+        <button id="mobileMicBtn" type="button" class="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 rounded-full bg-light-secondary-container text-light-on-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary transition-colors duration-state-change">
+          <span id="mobileMicIcon" class="material-symbols-outlined text-[20px] text-light-secondary" aria-hidden="true">mic</span>
+          <span id="mobileMicLabel" class="font-label text-label-lg">Mic on</span>
+        </button>
+      </div>
+
+      <!-- Row 2: Compact Participant Avatars + Quick Reactions -->
+      <div class="flex items-center justify-between gap-2 pt-1 border-t border-light-outline">
+        <div class="flex items-center -space-x-2">
+          <div class="relative">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCByO-x4HwkWfm8R4bwao7oJ_2ERAoygNRl3BVWr5ENbppVSFsksrv8WDKAv3Kw2UXjtc6gIqT_uNwsydGnjvh2MQL2SU_wcddks38K9dBvPSAamM1OYIcBVRKC3gpH5QmGHgjj4gT5vC9Pbwcb-BYJH-xxdTYs2zofDKH7rAef__8owf64UGja9FSl6kFBwA461G5X4vclseOw8DKNRRi7Y2IJ3oKER-hcwN9UXuBXkD-Dcqo" alt="Maya (Host, speaking)" class="w-10 h-10 rounded-full object-cover ring-2 ring-secondary-teal">
+            <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-secondary-teal ring-2 ring-light-surface" aria-hidden="true"></span>
+          </div>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrD75UCW0geP0q9C-oWxt855bDgPvXQGgziqDFmbM64tdHe_qRGMGUWSVC5lpbK6sTXaUIM5HOgx2etLIBh5kkr8nThQd7WOEoaQBQRekLXJoll1DKXRyKaLl2VjSzcBEFg0rCVMWLErt9UqHU2cljvFKQ01ZlFZSNqmVUqhQ6K7SoVe9w0jeOYrqOPsog0fVCfqP7qYbQrTC7FAYwr9uuDZY34i_XvrkTygzGsdnLrppyr27A" alt="Liam" class="w-10 h-10 rounded-full object-cover ring-2 ring-light-surface">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAjoBm-9c8hivVypT8Cxd3mZel6lVSDgXkPVbkr-YkYXwMSXn9JM1Nz3hg9dFzj3i-MKPnNWUTLLRZpUeBFTYIMVv99ua7AAEvzKANHHpYYbj9PoLvaxIbB8J8X3pWaooOqzMeoXE7pcSuS_K0Esg4KZioa4jV35aQd_4q2owyO_W58VFj6NxtMFlyUI5DkPI9oqvAuJaU9yId_1kqJdgIL5pfQsdMungicmWn37z1JbzmyZE0" alt="Priya" class="w-10 h-10 rounded-full object-cover ring-2 ring-light-surface">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrADvHAGV2eSTsBWhpyjS41_qvaME-3CemsFfK-HJAY_Uni8ZR1W6FaEmLAtYq3tw-7stCoNt9YWUctJrjubDkhZvhTPg78i5MaxU3PGoyaUMXSl_eF_sgwlq7JYEpNF9vSuxKEIUh0DTJznMqPcpzciWGIbdFbOiN_IG2ZCzSmDv8VWcQqu_Fyp5Y7-Rw9H6F0KeXRyZEh4pl-QrNtMgApVhacp3RgCr0WYxx9_0y0lLR0mSw" alt="Noah" class="w-10 h-10 rounded-full object-cover ring-2 ring-light-surface">
+        </div>
+
+        <div class="flex items-center gap-1.5" role="group" aria-label="Quick reactions">
+          <button type="button" aria-label="Send heart reaction" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-tertiary-container text-light-on-tertiary-container text-base">❤️</button>
+          <button type="button" aria-label="Send laugh reaction" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-tertiary-container text-light-on-tertiary-container text-base">😂</button>
+          <button type="button" aria-label="Send surprised reaction" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-tertiary-container text-light-on-tertiary-container text-base">😮</button>
+          <button type="button" aria-label="Send fire reaction" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-tertiary-container text-light-on-tertiary-container text-base">🔥</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Expandable Chat Bottom Sheet (Docked Below Video, Never Obscures Player) -->
+    <section aria-label="Room chat" class="flex-1 bg-light-surface rounded-t-xl border-t border-light-outline flex flex-col justify-between">
+      <div class="px-gutter-md pt-2.5 pb-2 border-b border-light-outline flex flex-col items-center gap-1.5">
+        <span class="w-10 h-1 rounded-full bg-light-outline" aria-hidden="true"></span>
+        <div class="w-full flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <h2 class="font-headline text-title-md text-light-on-surface">Room chat</h2>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-[24px] h-6 px-2 rounded-full bg-light-primary text-light-on-primary">
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">2</span>
+            </span>
+          </div>
+          <button type="button" aria-label="Expand chat panel" class="inline-flex items-center gap-1 min-h-[44px] px-2.5 rounded-md text-light-primary font-label text-label-md">
+            <span>Expand</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">expand_less</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Recent Messages -->
+      <div class="px-gutter-md py-3 flex flex-col gap-3 flex-1">
+        <div class="flex items-start gap-2.5">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCByO-x4HwkWfm8R4bwao7oJ_2ERAoygNRl3BVWr5ENbppVSFsksrv8WDKAv3Kw2UXjtc6gIqT_uNwsydGnjvh2MQL2SU_wcddks38K9dBvPSAamM1OYIcBVRKC3gpH5QmGHgjj4gT5vC9Pbwcb-BYJH-xxdTYs2zofDKH7rAef__8owf64UGja9FSl6kFBwA461G5X4vclseOw8DKNRRi7Y2IJ3oKER-hcwN9UXuBXkD-Dcqo" alt="Maya" class="w-8 h-8 rounded-full object-cover shrink-0">
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-baseline gap-2">
+              <span class="font-label text-label-md text-light-on-surface">Maya</span>
+              <span class="font-mono text-mono-sm text-light-text-secondary tabular-nums">20:42</span>
+            </div>
+            <p class="px-3 py-2 rounded-md bg-light-background text-body-md text-light-on-surface">That wide shot of the observatory looks incredible!</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-2.5">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAjoBm-9c8hivVypT8Cxd3mZel6lVSDgXkPVbkr-YkYXwMSXn9JM1Nz3hg9dFzj3i-MKPnNWUTLLRZpUeBFTYIMVv99ua7AAEvzKANHHpYYbj9PoLvaxIbB8J8X3pWaooOqzMeoXE7pcSuS_K0Esg4KZioa4jV35aQd_4q2owyO_W58VFj6NxtMFlyUI5DkPI9oqvAuJaU9yId_1kqJdgIL5pfQsdMungicmWn37z1JbzmyZE0" alt="Priya" class="w-8 h-8 rounded-full object-cover shrink-0">
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-baseline gap-2">
+              <span class="font-label text-label-md text-light-on-surface">Priya</span>
+              <span class="font-mono text-mono-sm text-light-text-secondary tabular-nums">20:44</span>
+            </div>
+            <p class="px-3 py-2 rounded-md bg-light-primary-container text-light-on-primary-container text-body-md">Wait—did anyone else catch that clue on the radar?</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Message Input Bar -->
+      <form class="px-gutter-md py-3 border-t border-light-outline bg-light-surface flex items-center gap-2">
+        <label for="mobileChatInput" class="sr-only">Message room</label>
+        <input id="mobileChatInput" type="text" placeholder="Message room..." class="flex-1 min-h-[44px] px-3.5 rounded-md bg-light-background border border-light-outline text-body-md text-light-on-surface placeholder:text-light-text-secondary focus:border-light-primary focus:ring-2 focus:ring-light-primary-container focus:outline-none">
+        <button type="submit" aria-label="Send message" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-light-primary text-light-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">
+          <span class="material-symbols-outlined text-[20px]">send</span>
+        </button>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var playBtn = document.getElementById('mobilePlayBtn');
+      var playIcon = document.getElementById('mobilePlayIcon');
+      var isPlaying = true;
+      if (playBtn && playIcon) {
+        playBtn.addEventListener('click', function () {
+          isPlaying = !isPlaying;
+          playIcon.textContent = isPlaying ? 'pause' : 'play_arrow';
+          playBtn.setAttribute('aria-label', isPlaying ? 'Pause playback' : 'Play');
+        });
+      }
+
+      var micBtn = document.getElementById('mobileMicBtn');
+      var micIcon = document.getElementById('mobileMicIcon');
+      var micLabel = document.getElementById('mobileMicLabel');
+      var micOn = true;
+      if (micBtn) {
+        micBtn.addEventListener('click', function () {
+          micOn = !micOn;
+          micIcon.textContent = micOn ? 'mic' : 'mic_off';
+          micLabel.textContent = micOn ? 'Mic on' : 'Muted';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,31 @@
+{
+  "name": "stream-kwik",
+  "private": true,
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @stream-kwik/web dev",
+    "dev:web:lan": "pnpm --filter @stream-kwik/web exec next dev --hostname 0.0.0.0",
+    "dev:desktop": "pnpm --filter @stream-kwik/desktop dev",
+    "dev:api": "uv run --directory services/api --project . uvicorn app.main:app --reload --host 127.0.0.1 --port 4000",
+    "dev:api:lan": "uv run --directory services/api --project . uvicorn app.main:app --reload --host 0.0.0.0 --port 4000",
+    "build": "pnpm --filter @stream-kwik/web build",
+    "build:desktop": "pnpm --filter @stream-kwik/desktop build",
+    "start": "pnpm --filter @stream-kwik/web start",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "vitest run --config vitest.config.mts",
+    "test:api": "uv run --directory services/api --project . pytest tests",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "dev:infra": "docker compose up -d",
+    "dev:infra:down": "docker compose down"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2",
+    "typescript": "5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

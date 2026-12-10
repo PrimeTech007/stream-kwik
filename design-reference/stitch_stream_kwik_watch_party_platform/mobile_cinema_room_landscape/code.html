@@ -1,0 +1,190 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mobile Cinema Room (Landscape) — Stream Kwik</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-hover': '#244ECC',
+        'secondary-teal': '#18A999',
+        'reaction-coral': '#FF795D',
+        'success': '#159B83',
+        'warning': '#E7A23B',
+        'error': '#DC5555',
+        'light-primary': '#315FEA',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF3FF',
+        'light-on-primary-container': '#001551',
+        'light-secondary': '#006B60',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#B4FFF2',
+        'light-on-secondary-container': '#00201C',
+        'light-tertiary': '#FF795D',
+        'light-on-tertiary': '#3E0500',
+        'light-tertiary-container': '#FFEDE9',
+        'light-on-tertiary-container': '#640D00',
+        'light-background': '#F7F8FC',
+        'light-on-background': '#182438',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#182438',
+        'light-surface-variant': '#EEF3FF',
+        'light-on-surface-variant': '#525F73',
+        'light-text-secondary': '#68758A',
+        'light-outline': '#E5EAF1',
+        'light-outline-variant': '#D6E3FB',
+        'light-player-surface': '#0F1C2D',
+        'light-on-player-surface': '#FFFFFF',
+        'dark-primary': '#90A7FF',
+        'dark-on-primary': '#002780',
+        'dark-primary-container': '#0039B3',
+        'dark-on-primary-container': '#DCE1FF',
+        'dark-secondary': '#5EDAC8',
+        'dark-on-secondary': '#003731',
+        'dark-secondary-container': '#005048',
+        'dark-on-secondary-container': '#B4FFF2',
+        'dark-tertiary': '#FFB4A4',
+        'dark-on-tertiary': '#640D00',
+        'dark-tertiary-container': '#86210D',
+        'dark-on-tertiary-container': '#FFDAD3',
+        'dark-background': '#0F1C2D',
+        'dark-on-background': '#EBF1FF',
+        'dark-surface': '#182438',
+        'dark-on-surface': '#EBF1FF',
+        'dark-surface-variant': '#243143',
+        'dark-on-surface-variant': '#BAC7DF',
+        'dark-text-secondary': '#9FACC3',
+        'dark-outline': '#3B475B',
+        'dark-outline-variant': '#243143',
+        'dark-player-surface': '#000000',
+        'dark-on-player-surface': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Afacad Flux"', 'sans-serif'],
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Radio Canada Big"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@500;600;700&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'FILL' 0, 'wght' 400; }
+    .material-symbols-outlined.filled { font-variation-settings: 'FILL' 1, 'wght' 400; }
+  </style>
+</head>
+<body class="bg-light-player-surface text-light-on-player-surface font-body antialiased m-0">
+
+  <!-- Fullscreen Landscape 16:9 Mobile Stage (Safe-area aware for notch / Dynamic Island) -->
+  <div class="relative w-full aspect-[844/390] bg-light-player-surface overflow-hidden rounded-lg">
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrDZ_912qDN1nb05Ba5bT0mMInAH_Wqx2sMXes2dt7YyZQ2CnJPyPup9JZenOObn50z7hjgDvnCe0_gCHWVDfSEjGJ_V2fDT1qrlKzUno97vovuVN5P8ibAf_xj78n-IyHZpg18KX9cPhh0uQlFhSwoYJ7_mry49v1QyXaoNo6TvQA4x7LmGtOsFLAjq4nyU1pSt_jfcx7q7ZwgopZ8zidYVyE05OyXSsYF_ocSuAKnVJS63FWqMdlfkh6GU" alt="Tides of Horizon in landscape fullscreen" class="w-full h-full object-cover">
+
+    <!-- Top Minimal Overlay Bar (Auto-hides after 3s inactivity) -->
+    <div class="absolute inset-x-0 top-0 bg-gradient-to-b from-light-player-surface/90 to-transparent px-[max(24px,env(safe-area-inset-left))] py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button type="button" aria-label="Exit landscape" class="w-11 h-11 rounded-full bg-light-player-surface/65 text-light-on-player-surface inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+        </button>
+        <div>
+          <span class="font-headline text-title-md text-light-on-player-surface block">Friday Night Cinema</span>
+          <span class="font-label text-label-md text-secondary-teal">Synced · Maya speaking</span>
+        </div>
+      </div>
+
+      <!-- Compact Voice & Side-Chat Drawer Access -->
+      <div class="flex items-center gap-2">
+        <button type="button" class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mic</span>
+          <span>Mic on</span>
+        </button>
+        <button type="button" aria-label="Open chat drawer" class="relative w-11 h-11 rounded-full bg-light-player-surface/75 text-light-on-player-surface inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">chat_bubble</span>
+          <span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-light-primary" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Crisp Subtitle Line Above Bottom Controls -->
+    <div class="absolute bottom-16 inset-x-0 flex justify-center px-8 pointer-events-none">
+      <p class="px-3.5 py-1 rounded-md bg-light-player-surface/85 text-light-on-player-surface font-body text-body-md text-center">
+        “We only have until sunset before the tide reaches the observatory.”
+      </p>
+    </div>
+
+    <!-- Bottom Scrubber, Compact Transport & Reactions (Leaves center movie frame unobstructed) -->
+    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-light-player-surface/95 to-transparent px-[max(24px,env(safe-area-inset-left))] pb-3 pt-6 flex items-center gap-3">
+      <button type="button" aria-label="Pause" class="w-11 h-11 rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined filled text-[22px]">pause</span>
+      </button>
+      <span class="font-mono text-mono-sm text-light-on-player-surface tabular-nums shrink-0">01:14:28</span>
+      <div class="flex-1 h-2 bg-light-on-player-surface/30 rounded-full flex items-center">
+        <div class="h-full w-[59%] bg-light-primary rounded-full"></div>
+      </div>
+      <span class="font-mono text-mono-sm text-light-on-player-surface tabular-nums shrink-0">02:05:10</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" aria-label="Heart reaction" class="w-11 h-11 rounded-full bg-light-player-surface/75 text-base inline-flex items-center justify-center">❤️</button>
+        <button type="button" aria-label="Laugh reaction" class="w-11 h-11 rounded-full bg-light-player-surface/75 text-base inline-flex items-center justify-center">😂</button>
+      </div>
+    </div>
+  </div>
+
+
+
+</body></html>

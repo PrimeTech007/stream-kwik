@@ -1,0 +1,16 @@
+{
+  "name": "@stream-kwik/media",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "livekit-client": "2.26.3",
+    "@stream-kwik/shared": "workspace:*"
+  }
+}

@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Stream Kwik</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-hover': '#244ECC',
+        'secondary-teal': '#18A999',
+        'reaction-coral': '#FF795D',
+        'success': '#159B83',
+        'warning': '#E7A23B',
+        'error': '#DC5555',
+        'light-primary': '#315FEA',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF3FF',
+        'light-on-primary-container': '#001551',
+        'light-secondary': '#006B60',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#B4FFF2',
+        'light-on-secondary-container': '#00201C',
+        'light-tertiary': '#FF795D',
+        'light-on-tertiary': '#3E0500',
+        'light-tertiary-container': '#FFEDE9',
+        'light-on-tertiary-container': '#640D00',
+        'light-background': '#F7F8FC',
+        'light-on-background': '#182438',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#182438',
+        'light-surface-variant': '#EEF3FF',
+        'light-on-surface-variant': '#525F73',
+        'light-text-secondary': '#68758A',
+        'light-outline': '#E5EAF1',
+        'light-outline-variant': '#D6E3FB',
+        'light-player-surface': '#0F1C2D',
+        'light-on-player-surface': '#FFFFFF',
+        'dark-primary': '#90A7FF',
+        'dark-on-primary': '#002780',
+        'dark-primary-container': '#0039B3',
+        'dark-on-primary-container': '#DCE1FF',
+        'dark-secondary': '#5EDAC8',
+        'dark-on-secondary': '#003731',
+        'dark-secondary-container': '#005048',
+        'dark-on-secondary-container': '#B4FFF2',
+        'dark-tertiary': '#FFB4A4',
+        'dark-on-tertiary': '#640D00',
+        'dark-tertiary-container': '#86210D',
+        'dark-on-tertiary-container': '#FFDAD3',
+        'dark-background': '#0F1C2D',
+        'dark-on-background': '#EBF1FF',
+        'dark-surface': '#182438',
+        'dark-on-surface': '#EBF1FF',
+        'dark-surface-variant': '#243143',
+        'dark-on-surface-variant': '#BAC7DF',
+        'dark-text-secondary': '#9FACC3',
+        'dark-outline': '#3B475B',
+        'dark-outline-variant': '#243143',
+        'dark-player-surface': '#000000',
+        'dark-on-player-surface': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Afacad Flux"', 'sans-serif'],
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Radio Canada Big"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@500;600;700&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'FILL' 0, 'wght' 400; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared App Shell Header -->
+    <header class="bg-light-surface border-b border-light-outline sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-3 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="#dashboard" class="inline-flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBljIViZ-VVuwZDBodJD1UCTBSwbsN-_jwgUbCizIjYSg4Tt85DMD_AKdHhkDafYDclsxA139W2TrB_Ep36yh7z_6Uv_vF5VssYlNLIE3lnCzc4Vk5DuYrC6JDrCPE0MjphnwZX65hnyPxKn9Fne8xf5yCl_u4IkjPyCmZVD2dVqn6H8ZhM_QEp-P10_ylOESxS-4BpM4jUWHRoKIOxz1MDfvnRPNQJWv6O3In0VJeHC1Q-58YB9thM6_E" alt="Stream Kwik logo" class="w-9 h-9 rounded-md object-cover">
+            <span class="font-headline text-title-lg text-light-on-surface">Stream Kwik</span>
+          </a>
+
+          <nav aria-label="Main navigation" class="hidden md:flex items-center gap-2">
+            <a href="#dashboard" aria-current="page" class="inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-md bg-light-primary-container text-light-on-primary-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+              <span>Dashboard</span>
+            </a>
+            <a href="#invites" class="inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-md text-light-text-secondary hover:text-light-on-surface hover:bg-light-background font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mail</span>
+              <span>Invitations</span>
+              <span class="px-2 py-0.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md tabular-nums">2</span>
+            </a>
+            <a href="#settings" class="inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-md text-light-text-secondary hover:text-light-on-surface hover:bg-light-background font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+              <span>Settings</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-light-background border border-light-outline text-light-on-surface hover:bg-light-primary-container">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+          </button>
+          <a href="#profile" class="inline-flex items-center gap-2.5 min-h-[44px] pl-1.5 pr-3 rounded-full bg-light-background border border-light-outline hover:border-light-primary">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCByO-x4HwkWfm8R4bwao7oJ_2ERAoygNRl3BVWr5ENbppVSFsksrv8WDKAv3Kw2UXjtc6gIqT_uNwsydGnjvh2MQL2SU_wcddks38K9dBvPSAamM1OYIcBVRKC3gpH5QmGHgjj4gT5vC9Pbwcb-BYJH-xxdTYs2zofDKH7rAef__8owf64UGja9FSl6kFBwA461G5X4vclseOw8DKNRRi7Y2IJ3oKER-hcwN9UXuBXkD-Dcqo" alt="Maya Chen" class="w-8 h-8 rounded-full object-cover">
+            <span class="font-label text-label-md text-light-on-surface hidden sm:inline">Maya Chen</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- Welcome & Quick Actions Banner -->
+      <section class="bg-light-surface border border-light-outline rounded-xl p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-1.5">
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Ready for movie night, Maya?</h1>
+          <p class="font-body text-body-lg text-light-text-secondary">Start a private room in seconds or jump into an active invite from friends.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-md shrink-0">
+          <a data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" href="#create-room" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-gutter-lg rounded-md bg-light-primary text-light-on-primary hover:bg-primary-hover font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
+            <span data-design-text-token="label-lg">Create Room</span>
+          </a>
+
+          <a data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" href="#join-room" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-gutter-lg rounded-md bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">key</span>
+            <span data-design-text-token="label-lg">Join Room</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Two-Column Grid: Invitations + Recent Watch Sessions -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Left 7 Cols: Recent Watch Sessions -->
+        <section class="lg:col-span-8 flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Recent watch sessions</h2>
+            <span class="font-label text-label-md text-light-on-surface-variant">3 rooms</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
+            <!-- Session 1 -->
+            <article class="bg-light-surface border border-light-outline rounded-lg overflow-hidden flex flex-col justify-between">
+              <div>
+                <div class="relative aspect-video bg-light-player-surface">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDZ_912qDN1nb05Ba5bT0mMInAH_Wqx2sMXes2dt7YyZQ2CnJPyPup9JZenOObn50z7hjgDvnCe0_gCHWVDfSEjGJ_V2fDT1qrlKzUno97vovuVN5P8ibAf_xj78n-IyHZpg18KX9cPhh0uQlFhSwoYJ7_mry49v1QyXaoNo6TvQA4x7LmGtOsFLAjq4nyU1pSt_jfcx7q7ZwgopZ8zidYVyE05OyXSsYF_ocSuAKnVJS63FWqMdlfkh6GU" alt="Tides of Horizon" class="w-full h-full object-cover">
+                  <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">
+                    <span class="w-2 h-2 rounded-full bg-secondary-teal" aria-hidden="true"></span>
+                    <span>Live now</span>
+                  </span>
+                </div>
+                <div class="p-gutter-md flex flex-col gap-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-headline text-title-lg text-light-on-surface truncate">Friday Night Cinema</h3>
+                    <span class="font-mono text-mono-sm text-light-text-secondary tabular-nums">KWIK-84</span>
+                  </div>
+                  <p class="font-body text-body-md text-light-text-secondary">Tides_of_Horizon_1080p.mp4 · 4 watching</p>
+                </div>
+              </div>
+              <div class="px-gutter-md pb-gutter-md flex items-center justify-between gap-2">
+                <div class="flex -space-x-2">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCByO-x4HwkWfm8R4bwao7oJ_2ERAoygNRl3BVWr5ENbppVSFsksrv8WDKAv3Kw2UXjtc6gIqT_uNwsydGnjvh2MQL2SU_wcddks38K9dBvPSAamM1OYIcBVRKC3gpH5QmGHgjj4gT5vC9Pbwcb-BYJH-xxdTYs2zofDKH7rAef__8owf64UGja9FSl6kFBwA461G5X4vclseOw8DKNRRi7Y2IJ3oKER-hcwN9UXuBXkD-Dcqo" alt="Maya" class="w-7 h-7 rounded-full object-cover ring-2 ring-light-surface">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrD75UCW0geP0q9C-oWxt855bDgPvXQGgziqDFmbM64tdHe_qRGMGUWSVC5lpbK6sTXaUIM5HOgx2etLIBh5kkr8nThQd7WOEoaQBQRekLXJoll1DKXRyKaLl2VjSzcBEFg0rCVMWLErt9UqHU2cljvFKQ01ZlFZSNqmVUqhQ6K7SoVe9w0jeOYrqOPsog0fVCfqP7qYbQrTC7FAYwr9uuDZY34i_XvrkTygzGsdnLrppyr27A" alt="Liam" class="w-7 h-7 rounded-full object-cover ring-2 ring-light-surface">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAjoBm-9c8hivVypT8Cxd3mZel6lVSDgXkPVbkr-YkYXwMSXn9JM1Nz3hg9dFzj3i-MKPnNWUTLLRZpUeBFTYIMVv99ua7AAEvzKANHHpYYbj9PoLvaxIbB8J8X3pWaooOqzMeoXE7pcSuS_K0Esg4KZioa4jV35aQd_4q2owyO_W58VFj6NxtMFlyUI5DkPI9oqvAuJaU9yId_1kqJdgIL5pfQsdMungicmWn37z1JbzmyZE0" alt="Priya" class="w-7 h-7 rounded-full object-cover ring-2 ring-light-surface">
+                </div>
+                <a href="#cinema-room" class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-md bg-light-primary text-light-on-primary hover:bg-primary-hover font-label text-label-md">Rejoin room</a>
+              </div>
+            </article>
+
+            <!-- Session 2 -->
+            <article class="bg-light-surface border border-light-outline rounded-lg overflow-hidden flex flex-col justify-between">
+              <div>
+                <div class="relative aspect-video bg-light-player-surface">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrD59OG6j9NNe1q89YphiW9ZDzfd00whxBYdJhTGl8lPVy_ThIh_o1pzF6d_zbQYtW2DCuLB2gfMDxv6SslE8Yq-oAc-riLy7CdQp6Mi9f0nzWk_uTA_svz-Etn6yXYeiUBZ2AkZgKRvplS1EGb_Pn4imUMewnxi_ZyHLTVp7mSakYYmK8TRJR85zneqtmhs3xvtJsE2rhB7UkE5NNbudB3SvACrrmekU71kSBhQU7-IoYSL3pnB6vTQuPMXaw" alt="Rooftop Supper" class="w-full h-full object-cover">
+                </div>
+                <div class="p-gutter-md flex flex-col gap-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-headline text-title-lg text-light-on-surface truncate">Sunday Indie Club</h3>
+                    <span class="font-mono text-mono-sm text-light-text-secondary tabular-nums">2d ago</span>
+                  </div>
+                  <p class="font-body text-body-md text-light-text-secondary">Rooftop_Supper_Cut.mov · 3 participants</p>
+                </div>
+              </div>
+              <div class="px-gutter-md pb-gutter-md flex items-center justify-between gap-2">
+                <div class="flex -space-x-2">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCByO-x4HwkWfm8R4bwao7oJ_2ERAoygNRl3BVWr5ENbppVSFsksrv8WDKAv3Kw2UXjtc6gIqT_uNwsydGnjvh2MQL2SU_wcddks38K9dBvPSAamM1OYIcBVRKC3gpH5QmGHgjj4gT5vC9Pbwcb-BYJH-xxdTYs2zofDKH7rAef__8owf64UGja9FSl6kFBwA461G5X4vclseOw8DKNRRi7Y2IJ3oKER-hcwN9UXuBXkD-Dcqo" alt="Maya" class="w-7 h-7 rounded-full object-cover ring-2 ring-light-surface">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrADvHAGV2eSTsBWhpyjS41_qvaME-3CemsFfK-HJAY_Uni8ZR1W6FaEmLAtYq3tw-7stCoNt9YWUctJrjubDkhZvhTPg78i5MaxU3PGoyaUMXSl_eF_sgwlq7JYEpNF9vSuxKEIUh0DTJznMqPcpzciWGIbdFbOiN_IG2ZCzSmDv8VWcQqu_Fyp5Y7-Rw9H6F0KeXRyZEh4pl-QrNtMgApVhacp3RgCr0WYxx9_0y0lLR0mSw" alt="Noah" class="w-7 h-7 rounded-full object-cover ring-2 ring-light-surface">
+                </div>
+                <a href="#reopen" class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-md bg-light-surface border border-light-outline text-light-on-surface hover:bg-light-primary-container font-label text-label-md">Start again</a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Right 4 Cols: Active Invitations -->
+        <aside class="lg:col-span-4 flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Invitations</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md tabular-nums">2 pending</span>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <!-- Invite 1 -->
+            <article class="bg-light-surface border border-light-outline rounded-lg p-gutter-md flex flex-col gap-3">
+              <div class="flex items-center gap-3">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrD75UCW0geP0q9C-oWxt855bDgPvXQGgziqDFmbM64tdHe_qRGMGUWSVC5lpbK6sTXaUIM5HOgx2etLIBh5kkr8nThQd7WOEoaQBQRekLXJoll1DKXRyKaLl2VjSzcBEFg0rCVMWLErt9UqHU2cljvFKQ01ZlFZSNqmVUqhQ6K7SoVe9w0jeOYrqOPsog0fVCfqP7qYbQrTC7FAYwr9uuDZY34i_XvrkTygzGsdnLrppyr27A" alt="Liam Patel" class="w-10 h-10 rounded-full object-cover shrink-0">
+                <div class="min-w-0">
+                  <h3 class="font-headline text-title-md text-light-on-surface truncate">Alpine Peaks Doc</h3>
+                  <p class="font-body text-body-md text-light-text-secondary">Invited by Liam · <span class="font-mono text-mono-sm">KWIK-19</span></p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" class="flex-1 min-h-[44px] rounded-md bg-light-primary text-light-on-primary hover:bg-primary-hover font-label text-label-md">Join room</button>
+                <button type="button" aria-label="Decline invite" class="w-11 h-11 rounded-md bg-light-background border border-light-outline text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Invite 2 -->
+            <article class="bg-light-surface border border-light-outline rounded-lg p-gutter-md flex flex-col gap-3">
+              <div class="flex items-center gap-3">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAjoBm-9c8hivVypT8Cxd3mZel6lVSDgXkPVbkr-YkYXwMSXn9JM1Nz3hg9dFzj3i-MKPnNWUTLLRZpUeBFTYIMVv99ua7AAEvzKANHHpYYbj9PoLvaxIbB8J8X3pWaooOqzMeoXE7pcSuS_K0Esg4KZioa4jV35aQd_4q2owyO_W58VFj6NxtMFlyUI5DkPI9oqvAuJaU9yId_1kqJdgIL5pfQsdMungicmWn37z1JbzmyZE0" alt="Priya Nair" class="w-10 h-10 rounded-full object-cover shrink-0">
+                <div class="min-w-0">
+                  <h3 class="font-headline text-title-md text-light-on-surface truncate">Late Night Shorts</h3>
+                  <p class="font-body text-body-md text-light-text-secondary">Invited by Priya · <span class="font-mono text-mono-sm">KWIK-52</span></p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" class="flex-1 min-h-[44px] rounded-md bg-light-surface border border-light-outline text-light-on-surface hover:bg-light-primary-container font-label text-label-md">Join room</button>
+                <button type="button" aria-label="Decline invite" class="w-11 h-11 rounded-md bg-light-background border border-light-outline text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+
+
+</body></html>

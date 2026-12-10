@@ -1,0 +1,267 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System States &amp; Error Recovery — Stream Kwik</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-hover': '#244ECC',
+        'secondary-teal': '#18A999',
+        'reaction-coral': '#FF795D',
+        'success': '#159B83',
+        'warning': '#E7A23B',
+        'error': '#DC5555',
+        'light-primary': '#315FEA',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF3FF',
+        'light-on-primary-container': '#001551',
+        'light-secondary': '#006B60',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#B4FFF2',
+        'light-on-secondary-container': '#00201C',
+        'light-tertiary': '#FF795D',
+        'light-on-tertiary': '#3E0500',
+        'light-tertiary-container': '#FFEDE9',
+        'light-on-tertiary-container': '#640D00',
+        'light-background': '#F7F8FC',
+        'light-on-background': '#182438',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#182438',
+        'light-surface-variant': '#EEF3FF',
+        'light-on-surface-variant': '#525F73',
+        'light-text-secondary': '#68758A',
+        'light-outline': '#E5EAF1',
+        'light-outline-variant': '#D6E3FB',
+        'light-player-surface': '#0F1C2D',
+        'light-on-player-surface': '#FFFFFF',
+        'dark-primary': '#90A7FF',
+        'dark-on-primary': '#002780',
+        'dark-primary-container': '#0039B3',
+        'dark-on-primary-container': '#DCE1FF',
+        'dark-secondary': '#5EDAC8',
+        'dark-on-secondary': '#003731',
+        'dark-secondary-container': '#005048',
+        'dark-on-secondary-container': '#B4FFF2',
+        'dark-tertiary': '#FFB4A4',
+        'dark-on-tertiary': '#640D00',
+        'dark-tertiary-container': '#86210D',
+        'dark-on-tertiary-container': '#FFDAD3',
+        'dark-background': '#0F1C2D',
+        'dark-on-background': '#EBF1FF',
+        'dark-surface': '#182438',
+        'dark-on-surface': '#EBF1FF',
+        'dark-surface-variant': '#243143',
+        'dark-on-surface-variant': '#BAC7DF',
+        'dark-text-secondary': '#9FACC3',
+        'dark-outline': '#3B475B',
+        'dark-outline-variant': '#243143',
+        'dark-player-surface': '#000000',
+        'dark-on-player-surface': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Afacad Flux"', 'sans-serif'],
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Radio Canada Big"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@500;600;700&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'FILL' 0, 'wght' 400; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="bg-light-surface border-b border-light-outline">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBljIViZ-VVuwZDBodJD1UCTBSwbsN-_jwgUbCizIjYSg4Tt85DMD_AKdHhkDafYDclsxA139W2TrB_Ep36yh7z_6Uv_vF5VssYlNLIE3lnCzc4Vk5DuYrC6JDrCPE0MjphnwZX65hnyPxKn9Fne8xf5yCl_u4IkjPyCmZVD2dVqn6H8ZhM_QEp-P10_ylOESxS-4BpM4jUWHRoKIOxz1MDfvnRPNQJWv6O3In0VJeHC1Q-58YB9thM6_E" alt="Stream Kwik logo" class="w-9 h-9 rounded-md object-cover">
+          <span class="font-headline text-title-lg text-light-on-surface">Stream Kwik · System States</span>
+        </div>
+        <span class="font-label text-label-md text-light-text-secondary">Loading, Empty &amp; Error Recovery</span>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-xl">
+      <div class="flex flex-col gap-1">
+        <h1 class="font-headline text-headline-lg text-light-on-surface">System states &amp; recovery patterns</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant">Every interrupted, empty, or permission state gives plain-language feedback and a clear next action.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+
+        <!-- 1. Waiting for Host -->
+        <article class="bg-light-surface border border-light-outline rounded-xl p-gutter-lg flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-2">
+            <span class="w-11 h-11 rounded-md bg-light-primary-container text-light-primary inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">hourglass_top</span>
+            </span>
+            <h2 class="font-headline text-title-lg text-light-on-surface">Waiting for host</h2>
+            <p class="font-body text-body-md text-light-text-secondary">Maya is selecting the movie. Playback will start automatically once she’s ready.</p>
+          </div>
+          <button type="button" class="min-h-[44px] px-4 rounded-md border border-light-outline bg-light-background text-light-on-surface font-label text-label-md">Leave lobby</button>
+        </article>
+
+        <!-- 2. Participant Reconnecting -->
+        <article class="bg-light-surface border border-light-outline rounded-xl p-gutter-lg flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-2">
+            <span class="w-11 h-11 rounded-md bg-light-primary-container text-light-primary inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">sync</span>
+            </span>
+            <h2 class="font-headline text-title-lg text-light-on-surface">Reconnecting to room…</h2>
+            <p class="font-body text-body-md text-light-text-secondary">Your connection dropped briefly. We’re resyncing your playback position to 01:14:28.</p>
+          </div>
+          <button type="button" class="min-h-[44px] px-4 rounded-md bg-light-primary text-light-on-primary font-label text-label-md">Retry now</button>
+        </article>
+
+        <!-- 3. Poor Internet Connection -->
+        <article class="bg-light-surface border border-light-outline rounded-xl p-gutter-lg flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-2">
+            <span class="w-11 h-11 rounded-md bg-light-tertiary-container text-light-on-tertiary-container inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">signal_cellular_connected_no_internet_0_bar</span>
+            </span>
+            <h2 class="font-headline text-title-lg text-light-on-surface">Poor internet connection</h2>
+            <p class="font-body text-body-md text-light-text-secondary">Video quality lowered to 480p so voice chat and playback stay in sync.</p>
+          </div>
+          <button type="button" class="min-h-[44px] px-4 rounded-md border border-light-outline bg-light-surface text-light-on-surface font-label text-label-md">Switch to audio-only</button>
+        </article>
+
+        <!-- 4. Microphone Permission Denied -->
+        <article class="bg-light-surface border border-light-outline rounded-xl p-gutter-lg flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-2">
+            <span class="w-11 h-11 rounded-md bg-light-tertiary-container text-light-on-tertiary-container inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">mic_off</span>
+            </span>
+            <h2 class="font-headline text-title-lg text-light-on-surface">Microphone access blocked</h2>
+            <p class="font-body text-body-md text-light-text-secondary">Allow microphone access in your browser settings to talk in voice chat.</p>
+          </div>
+          <button type="button" class="min-h-[44px] px-4 rounded-md bg-light-primary text-light-on-primary font-label text-label-md">Allow microphone</button>
+        </article>
+
+        <!-- 5. Media Unsupported / Upload Failed -->
+        <article class="bg-light-surface border border-light-outline rounded-xl p-gutter-lg flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-2">
+            <span class="w-11 h-11 rounded-md bg-light-tertiary-container text-light-on-tertiary-container inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">error_outline</span>
+            </span>
+            <h2 class="font-headline text-title-lg text-light-on-surface">Video format unsupported</h2>
+            <p class="font-body text-body-md text-light-text-secondary">This .avi file can’t play in mobile browsers. Choose an MP4 or WebM file instead.</p>
+          </div>
+          <button type="button" class="min-h-[44px] px-4 rounded-md bg-light-primary text-light-on-primary font-label text-label-md">Choose another file</button>
+        </article>
+
+        <!-- 6. Room Full / Expired -->
+        <article class="bg-light-surface border border-light-outline rounded-xl p-gutter-lg flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-2">
+            <span class="w-11 h-11 rounded-md bg-light-background border border-light-outline text-light-on-surface inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">group_off</span>
+            </span>
+            <h2 class="font-headline text-title-lg text-light-on-surface">This room is full (5/5)</h2>
+            <p class="font-body text-body-md text-light-text-secondary">Stream Kwik rooms hold up to 5 people. Ask the host or start a new room.</p>
+          </div>
+          <button type="button" class="min-h-[44px] px-4 rounded-md border border-light-outline bg-light-surface text-light-on-surface font-label text-label-md">Back to dashboard</button>
+        </article>
+
+        <!-- 7. Empty Dashboard -->
+        <article class="bg-light-surface border border-light-outline rounded-xl p-gutter-lg flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-2">
+            <span class="w-11 h-11 rounded-md bg-light-secondary-container text-light-on-secondary-container inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">movie</span>
+            </span>
+            <h2 class="font-headline text-title-lg text-light-on-surface">No recent watch sessions</h2>
+            <p class="font-body text-body-md text-light-text-secondary">Create your first private room and invite up to 4 friends to watch together.</p>
+          </div>
+          <button type="button" class="min-h-[44px] px-4 rounded-md bg-light-primary text-light-on-primary font-label text-label-md">Create first room</button>
+        </article>
+
+        <!-- 8. Empty Chat -->
+        <article class="bg-light-surface border border-light-outline rounded-xl p-gutter-lg flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-2">
+            <span class="w-11 h-11 rounded-md bg-light-background border border-light-outline text-light-on-surface inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">chat_bubble_outline</span>
+            </span>
+            <h2 class="font-headline text-title-lg text-light-on-surface">Chat is quiet so far</h2>
+            <p class="font-body text-body-md text-light-text-secondary">Say hello or drop an emoji reaction when the movie starts.</p>
+          </div>
+          <button type="button" class="min-h-[44px] px-4 rounded-md border border-light-outline bg-light-background text-light-on-surface font-label text-label-md">Send 👋 wave</button>
+        </article>
+
+        <!-- 9. Network Offline -->
+        <article class="bg-light-surface border border-light-outline rounded-xl p-gutter-lg flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-2">
+            <span class="w-11 h-11 rounded-md bg-light-tertiary-container text-light-on-tertiary-container inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">wifi_off</span>
+            </span>
+            <h2 class="font-headline text-title-lg text-light-on-surface">You’re offline</h2>
+            <p class="font-body text-body-md text-light-text-secondary">Check your Wi-Fi or mobile data connection to rejoin the room.</p>
+          </div>
+          <button type="button" class="min-h-[44px] px-4 rounded-md bg-light-primary text-light-on-primary font-label text-label-md">Reconnect</button>
+        </article>
+
+      </div>
+    </main>
+  </div>
+
+
+
+</body></html>

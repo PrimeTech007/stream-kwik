@@ -1,0 +1,40 @@
+services:
+  postgres:
+    profiles: ["database"]
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: streamkwik
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: streamkwik
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-streamkwik} -d ${POSTGRES_DB:-streamkwik}",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
+  redis-data:

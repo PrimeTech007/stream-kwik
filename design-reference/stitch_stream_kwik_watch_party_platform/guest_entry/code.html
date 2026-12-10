@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Guest Entry — Stream Kwik</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-hover': '#244ECC',
+        'secondary-teal': '#18A999',
+        'reaction-coral': '#FF795D',
+        'success': '#159B83',
+        'warning': '#E7A23B',
+        'error': '#DC5555',
+        'light-primary': '#315FEA',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF3FF',
+        'light-on-primary-container': '#001551',
+        'light-secondary': '#006B60',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#B4FFF2',
+        'light-on-secondary-container': '#00201C',
+        'light-tertiary': '#FF795D',
+        'light-on-tertiary': '#3E0500',
+        'light-tertiary-container': '#FFEDE9',
+        'light-on-tertiary-container': '#640D00',
+        'light-background': '#F7F8FC',
+        'light-on-background': '#182438',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#182438',
+        'light-surface-variant': '#EEF3FF',
+        'light-on-surface-variant': '#525F73',
+        'light-text-secondary': '#68758A',
+        'light-outline': '#E5EAF1',
+        'light-outline-variant': '#D6E3FB',
+        'light-player-surface': '#0F1C2D',
+        'light-on-player-surface': '#FFFFFF',
+        'dark-primary': '#90A7FF',
+        'dark-on-primary': '#002780',
+        'dark-primary-container': '#0039B3',
+        'dark-on-primary-container': '#DCE1FF',
+        'dark-secondary': '#5EDAC8',
+        'dark-on-secondary': '#003731',
+        'dark-secondary-container': '#005048',
+        'dark-on-secondary-container': '#B4FFF2',
+        'dark-tertiary': '#FFB4A4',
+        'dark-on-tertiary': '#640D00',
+        'dark-tertiary-container': '#86210D',
+        'dark-on-tertiary-container': '#FFDAD3',
+        'dark-background': '#0F1C2D',
+        'dark-on-background': '#EBF1FF',
+        'dark-surface': '#182438',
+        'dark-on-surface': '#EBF1FF',
+        'dark-surface-variant': '#243143',
+        'dark-on-surface-variant': '#BAC7DF',
+        'dark-text-secondary': '#9FACC3',
+        'dark-outline': '#3B475B',
+        'dark-outline-variant': '#243143',
+        'dark-player-surface': '#000000',
+        'dark-on-player-surface': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Afacad Flux"', 'sans-serif'],
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Radio Canada Big"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@500;600;700&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'FILL' 0, 'wght' 400; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col justify-between px-gutter-md py-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="flex items-center justify-between">
+      <a href="#login" class="inline-flex items-center gap-2 min-h-[44px] px-2 rounded-md text-light-on-surface hover:bg-light-primary-container">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        <span class="font-label text-label-lg">Back</span>
+      </a>
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrBljIViZ-VVuwZDBodJD1UCTBSwbsN-_jwgUbCizIjYSg4Tt85DMD_AKdHhkDafYDclsxA139W2TrB_Ep36yh7z_6Uv_vF5VssYlNLIE3lnCzc4Vk5DuYrC6JDrCPE0MjphnwZX65hnyPxKn9Fne8xf5yCl_u4IkjPyCmZVD2dVqn6H8ZhM_QEp-P10_ylOESxS-4BpM4jUWHRoKIOxz1MDfvnRPNQJWv6O3In0VJeHC1Q-58YB9thM6_E" alt="Stream Kwik logo" class="w-9 h-9 rounded-md object-cover">
+    </header>
+
+    <main class="my-auto py-gutter-lg">
+      <div class="bg-light-surface border border-light-outline rounded-xl p-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-1">
+          <span class="inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md mb-1">
+            <span class="w-2 h-2 rounded-full bg-secondary-teal" aria-hidden="true"></span>
+            <span>Joining Room KWIK-84</span>
+          </span>
+          <h1 class="font-headline text-headline-md text-light-on-surface">Pick your name &amp; avatar</h1>
+          <p class="font-body text-body-md text-light-text-secondary">No account needed—friends in the room will see this name.</p>
+        </div>
+
+        <!-- Avatar Selection -->
+        <div class="flex flex-col gap-2">
+          <span class="font-label text-label-md text-light-on-surface">Choose an avatar</span>
+          <div class="grid grid-cols-4 gap-3">
+            <button type="button" aria-label="Select avatar 1" class="relative p-1 rounded-full ring-2 ring-light-primary bg-light-primary-container flex items-center justify-center">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD75UCW0geP0q9C-oWxt855bDgPvXQGgziqDFmbM64tdHe_qRGMGUWSVC5lpbK6sTXaUIM5HOgx2etLIBh5kkr8nThQd7WOEoaQBQRekLXJoll1DKXRyKaLl2VjSzcBEFg0rCVMWLErt9UqHU2cljvFKQ01ZlFZSNqmVUqhQ6K7SoVe9w0jeOYrqOPsog0fVCfqP7qYbQrTC7FAYwr9uuDZY34i_XvrkTygzGsdnLrppyr27A" alt="Avatar 1" class="w-14 h-14 rounded-full object-cover">
+            </button>
+            <button type="button" aria-label="Select avatar 2" class="p-1 rounded-full border border-light-outline hover:border-light-primary flex items-center justify-center">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCByO-x4HwkWfm8R4bwao7oJ_2ERAoygNRl3BVWr5ENbppVSFsksrv8WDKAv3Kw2UXjtc6gIqT_uNwsydGnjvh2MQL2SU_wcddks38K9dBvPSAamM1OYIcBVRKC3gpH5QmGHgjj4gT5vC9Pbwcb-BYJH-xxdTYs2zofDKH7rAef__8owf64UGja9FSl6kFBwA461G5X4vclseOw8DKNRRi7Y2IJ3oKER-hcwN9UXuBXkD-Dcqo" alt="Avatar 2" class="w-14 h-14 rounded-full object-cover">
+            </button>
+            <button type="button" aria-label="Select avatar 3" class="p-1 rounded-full border border-light-outline hover:border-light-primary flex items-center justify-center">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAjoBm-9c8hivVypT8Cxd3mZel6lVSDgXkPVbkr-YkYXwMSXn9JM1Nz3hg9dFzj3i-MKPnNWUTLLRZpUeBFTYIMVv99ua7AAEvzKANHHpYYbj9PoLvaxIbB8J8X3pWaooOqzMeoXE7pcSuS_K0Esg4KZioa4jV35aQd_4q2owyO_W58VFj6NxtMFlyUI5DkPI9oqvAuJaU9yId_1kqJdgIL5pfQsdMungicmWn37z1JbzmyZE0" alt="Avatar 3" class="w-14 h-14 rounded-full object-cover">
+            </button>
+            <button type="button" aria-label="Select avatar 4" class="p-1 rounded-full border border-light-outline hover:border-light-primary flex items-center justify-center">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrADvHAGV2eSTsBWhpyjS41_qvaME-3CemsFfK-HJAY_Uni8ZR1W6FaEmLAtYq3tw-7stCoNt9YWUctJrjubDkhZvhTPg78i5MaxU3PGoyaUMXSl_eF_sgwlq7JYEpNF9vSuxKEIUh0DTJznMqPcpzciWGIbdFbOiN_IG2ZCzSmDv8VWcQqu_Fyp5Y7-Rw9H6F0KeXRyZEh4pl-QrNtMgApVhacp3RgCr0WYxx9_0y0lLR0mSw" alt="Avatar 4" class="w-14 h-14 rounded-full object-cover">
+            </button>
+          </div>
+        </div>
+
+        <form class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Display name</span>
+            <input type="text" value="Liam" placeholder="e.g. Alex" class="min-h-[44px] px-3.5 rounded-md bg-light-surface border border-light-outline text-body-md text-light-on-surface placeholder:text-light-text-secondary focus:border-light-primary focus:ring-2 focus:ring-light-primary-container focus:outline-none">
+          </label>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-gutter-lg rounded-md bg-light-primary text-light-on-primary hover:bg-primary-hover font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Enter room as guest</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <footer class="text-center">
+      <p class="font-body text-body-md text-light-on-surface-variant">You can create a full account anytime later</p>
+    </footer>
+  </div>
+
+
+
+</body></html>

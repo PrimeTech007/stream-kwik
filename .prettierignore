@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+pnpm-lock.yaml
+design-reference/
+apps/web/next-env.d.ts
+.vscode/
+STREAM_KWIK_MASTER_PROJECT_CONTROL.md
