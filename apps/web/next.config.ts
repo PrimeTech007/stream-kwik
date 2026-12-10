@@ -10,6 +10,14 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "stream-kwik.vercel.app",
+      },
+    ],
+  },
 };
 
 export default nextConfig;
