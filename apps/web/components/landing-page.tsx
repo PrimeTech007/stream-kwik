@@ -102,7 +102,7 @@ function RoomPreview() {
           <CardTitle className="truncate text-base">Movie night room</CardTitle>
           <CardDescription className="mt-1 flex items-center gap-1.5 text-xs">
             <LockKeyhole aria-hidden="true" className="size-3.5" />
-            Private room preview
+            Private Long Distance Theater
           </CardDescription>
         </div>
         <span className="shrink-0 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
@@ -136,11 +136,9 @@ function RoomPreview() {
       <p className="font-heading text-lg font-semibold text-white">
         Your room, ready for movie night
       </p>
-      <p className="mt-1 text-sm text-white/70">No media connected</p>
+      
     </div>
-    <span className="absolute bottom-3 left-3 z-10 rounded-full border border-white/20 bg-black/40 px-3 py-1 text-xs text-white/80">
-      Interface preview · Not a live session
-    </span>
+
   </div>
 </CardContent>
 
@@ -366,10 +364,10 @@ export function LandingPage() {
           <div className="flex items-center gap-3">
             <Image
               src="/stream-kwik-logo.png"
-              alt=""
+              alt="Stream Kwik logo"
               width={32}
               height={32}
-              className="size-8 rounded object-cover"
+              className="size-8 rounded object-contain"
             />
             <p className="text-sm text-text-secondary">
               Stream Kwik · Private watch-together rooms

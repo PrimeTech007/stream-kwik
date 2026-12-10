@@ -10,10 +10,10 @@ export function Brand() {
     >
       <Image
         src="/stream-kwik-logo.png"
-        alt=""
+        alt="Stream Kwik logo"
         width={44}
         height={44}
-        className="size-11 rounded-md object-cover"
+        className="size-11 rounded-md object-contain"
       />
       <span className="font-heading text-xl font-semibold text-foreground">
         Stream Kwik

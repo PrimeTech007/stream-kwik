@@ -38,6 +38,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${afacad.variable} ${radioCanada.variable} ${sourceCode.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <link
+          rel="icon"
+          type="image/png"
+          href="/stream-kwik-logo.png"
+          sizes="any"
+        />
+      </head>
       <body>
         <ThemeProvider
           attribute="class"
