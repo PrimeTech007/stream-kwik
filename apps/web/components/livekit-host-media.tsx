@@ -8,6 +8,8 @@ import {
   MicOff,
   Pause,
   Play,
+  SkipBack,
+  SkipForward,
   Volume2,
 } from "lucide-react";
 import type { Room, RoomParticipant } from "@stream-kwik/shared";
@@ -20,6 +22,7 @@ import {
 } from "@stream-kwik/media";
 import { Button } from "@/components/ui/button";
 import { getLiveKitToken } from "@/lib/api";
+import { seekMovieBy } from "@/lib/playback-controls";
 
 type Props = {
   room: Room;
@@ -499,12 +502,36 @@ export function LiveKitHostMedia({
 
   function commitSeek() {
     const video = videoRef.current;
-    if (!video || !publishedRef.current || !controlsConnected) return;
+    if (
+      !video ||
+      !publishedRef.current ||
+      !controlsConnected ||
+      !participant.permissions.playbackControl ||
+      !participant.permissions.seek
+    ) {
+      return;
+    }
     onPlaybackUpdate(
       video.paused ? "paused" : "playing",
       video.currentTime * 1000,
       video.playbackRate,
     );
+  }
+
+  function skipMovie(seconds: -10 | 10) {
+    const video = videoRef.current;
+    if (
+      !video ||
+      !publishedRef.current ||
+      !controlsConnected ||
+      busy ||
+      !participant.permissions.playbackControl ||
+      !participant.permissions.seek
+    ) {
+      return;
+    }
+    const nextPositionMs = seekMovieBy(video, seconds, onPlaybackUpdate);
+    if (nextPositionMs !== null) setPositionMs(nextPositionMs);
   }
 
   function setPlaybackRate(playbackRate: number) {
@@ -616,132 +643,177 @@ export function LiveKitHostMedia({
       className="flex w-full min-w-0 flex-col gap-4"
       aria-label="Host media controls"
     >
-      <div className="flex flex-col gap-4 rounded-xl bg-player-surface p-3 text-on-player-surface sm:p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+      <div className="flex min-w-0 flex-col gap-4 overflow-hidden rounded-xl border border-on-player-surface/15 bg-player-surface p-3 text-on-player-surface sm:p-4">
+        <header className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
             <h3 className="font-heading text-xl font-semibold">Host media</h3>
             <p className="text-sm opacity-80">LiveKit: {mediaState}</p>
           </div>
-          <p className="text-sm">
+          <p className="max-w-full break-words rounded-full border border-on-player-surface/20 px-3 py-1 text-xs sm:text-sm">
             Movie tracks:{" "}
             {movieTracksPublished
               ? "movie-video + movie-audio"
               : "not publishing"}
           </p>
-        </div>
+        </header>
 
-        {objectUrl ? (
-          <video
-            ref={videoRef}
-            src={objectUrl}
-            playsInline
-            preload="metadata"
-            className="aspect-video w-full rounded-lg bg-black object-contain"
-            aria-label="Local movie preview"
-            onLoadedMetadata={(event) => {
-              const video = event.currentTarget;
-              setFileReady(true);
-              setDurationMs(
-                Number.isFinite(video.duration) ? video.duration * 1000 : 0,
-              );
-              setPositionMs(video.currentTime * 1000);
-            }}
-            onTimeUpdate={(event) =>
-              setPositionMs(event.currentTarget.currentTime * 1000)
-            }
-            onError={(event) => {
-              setFileReady(false);
-              const code = event.currentTarget.error?.code;
-              setMediaError(
-                code === MediaError.MEDIA_ERR_DECODE
-                  ? "The browser cannot decode this movie. Try a supported MP4 codec."
-                  : "This movie file could not be loaded or played.",
-              );
-            }}
-            onEnded={(event) => {
-              const video = event.currentTarget;
-              if (!publishedRef.current) return;
-              onPlaybackUpdate(
-                "paused",
-                video.currentTime * 1000,
-                video.playbackRate,
-              );
-              setNotice("The movie ended; the room is paused at the end.");
-            }}
-            onPlay={() => setMoviePlaying(true)}
-            onPause={() => setMoviePlaying(false)}
-          />
-        ) : (
-          <div className="flex aspect-video items-center justify-center rounded-lg bg-black/70 p-6 text-center">
-            <p className="text-sm opacity-80">
-              Select a local video file to preview it. The original file is not
-              uploaded.
-            </p>
+        <section
+          className="grid min-w-0 gap-3 rounded-lg border border-on-player-surface/15 p-3 sm:p-4"
+          aria-label="Movie preview and file"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="font-semibold">Movie</h4>
+            {selectedFile && (
+              <span className="text-xs opacity-70">
+                Local file only · not uploaded
+              </span>
+            )}
           </div>
-        )}
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <label
-            htmlFor="host-movie-file"
-            className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg border border-on-player-surface/30 px-4 py-3 text-center text-base font-semibold hover:bg-on-player-surface/10"
-          >
-            {selectedFile ? "Choose another video" : "Choose local video"}
-          </label>
-          <input
-            id="host-movie-file"
-            className="sr-only"
-            type="file"
-            accept="video/*"
-            disabled={busy}
-            onChange={(event) => {
-              const file = event.currentTarget.files?.[0];
-              event.currentTarget.value = "";
-              void selectFile(file);
-            }}
-          />
-          {!movieTracksPublished ? (
-            <Button
-              size="lg"
-              className="min-h-12"
-              disabled={
-                !fileReady ||
-                busy ||
-                mediaState !== "connected" ||
-                !controlsConnected ||
-                !participant.permissions.movieShare
+          {objectUrl ? (
+            <video
+              ref={videoRef}
+              src={objectUrl}
+              playsInline
+              preload="metadata"
+              className="aspect-video w-full rounded-lg bg-black object-contain"
+              aria-label="Local movie preview"
+              onLoadedMetadata={(event) => {
+                const video = event.currentTarget;
+                setFileReady(true);
+                setDurationMs(
+                  Number.isFinite(video.duration) ? video.duration * 1000 : 0,
+                );
+                setPositionMs(video.currentTime * 1000);
+              }}
+              onTimeUpdate={(event) =>
+                setPositionMs(event.currentTarget.currentTime * 1000)
               }
-              onClick={() => void startStreaming()}
-            >
-              <Play data-icon="inline-start" />
-              {startBusy ? "Starting…" : "Start streaming"}
-            </Button>
+              onError={(event) => {
+                setFileReady(false);
+                const code = event.currentTarget.error?.code;
+                setMediaError(
+                  code === MediaError.MEDIA_ERR_DECODE
+                    ? "The browser cannot decode this movie. Try a supported MP4 codec."
+                    : "This movie file could not be loaded or played.",
+                );
+              }}
+              onEnded={(event) => {
+                const video = event.currentTarget;
+                if (!publishedRef.current) return;
+                onPlaybackUpdate(
+                  "paused",
+                  video.currentTime * 1000,
+                  video.playbackRate,
+                );
+                setNotice("The movie ended; the room is paused at the end.");
+              }}
+              onPlay={() => setMoviePlaying(true)}
+              onPause={() => setMoviePlaying(false)}
+            />
           ) : (
-            <Button
-              size="lg"
-              variant="destructive"
-              className="min-h-12"
-              disabled={busy}
-              onClick={() => void stopStreaming()}
-            >
-              Stop streaming
-            </Button>
+            <div className="flex aspect-video items-center justify-center rounded-lg bg-black/70 p-6 text-center">
+              <p className="text-sm opacity-80">
+                Select a local video file to preview it. The original file is
+                not uploaded.
+              </p>
+            </div>
           )}
-        </div>
 
-        {selectedFile && (
-          <p className="break-all text-sm opacity-80" role="status">
-            Selected locally: {selectedFile.name}
-            {!fileReady && " · Waiting for browser media metadata"}
-          </p>
-        )}
+          <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+            <label
+              htmlFor="host-movie-file"
+              className="flex min-h-12 min-w-0 cursor-pointer flex-col justify-center rounded-lg border border-on-player-surface/30 px-4 py-2 hover:bg-on-player-surface/10"
+            >
+              <span className="font-semibold">
+                {selectedFile ? "Choose another video" : "Choose local video"}
+              </span>
+              <span
+                className="break-all text-sm opacity-70 sm:truncate"
+                title={selectedFile?.name}
+              >
+                {selectedFile?.name ?? "Select a video from this device"}
+              </span>
+            </label>
+            <input
+              id="host-movie-file"
+              className="sr-only"
+              type="file"
+              accept="video/*"
+              disabled={busy}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                void selectFile(file);
+              }}
+            />
+            {!movieTracksPublished ? (
+              <Button
+                size="lg"
+                className="min-h-12 w-full sm:w-auto"
+                disabled={
+                  !fileReady ||
+                  busy ||
+                  mediaState !== "connected" ||
+                  !controlsConnected ||
+                  !participant.permissions.movieShare
+                }
+                onClick={() => void startStreaming()}
+              >
+                <Play data-icon="inline-start" />
+                {startBusy ? "Starting…" : "Start streaming"}
+              </Button>
+            ) : (
+              <Button
+                size="lg"
+                variant="destructive"
+                className="min-h-12 w-full sm:w-auto"
+                disabled={busy}
+                onClick={() => void stopStreaming()}
+              >
+                Stop streaming
+              </Button>
+            )}
+          </div>
+          {selectedFile && !fileReady && (
+            <p className="text-sm opacity-80" role="status">
+              Waiting for browser media metadata.
+            </p>
+          )}
+        </section>
 
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
+        <section
+          className="grid min-w-0 gap-3 rounded-lg border border-on-player-surface/15 p-3 sm:p-4"
+          aria-label="Movie playback controls"
+        >
+          <h4 className="font-semibold">Playback</h4>
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             <Button
               size="lg"
               variant="outline"
-              className="min-h-11"
-              disabled={!movieTracksPublished || busy || !controlsConnected}
+              className="min-h-11 w-full sm:w-auto"
+              disabled={
+                !movieTracksPublished ||
+                busy ||
+                !controlsConnected ||
+                !participant.permissions.playbackControl ||
+                !participant.permissions.seek
+              }
+              onClick={() => skipMovie(-10)}
+            >
+              <SkipBack data-icon="inline-start" />
+              Back 10 sec
+            </Button>
+            <Button
+              size="lg"
+              variant="secondary"
+              className="min-h-11 w-full sm:w-auto"
+              disabled={
+                !movieTracksPublished ||
+                busy ||
+                !controlsConnected ||
+                !participant.permissions.playbackControl
+              }
               onClick={() => void togglePlayback()}
             >
               {moviePlaying ? (
@@ -751,114 +823,147 @@ export function LiveKitHostMedia({
               )}
               {moviePlaying ? "Pause" : "Play"}
             </Button>
-            <label className="flex min-h-11 flex-1 items-center gap-3 text-sm">
-              <span className="shrink-0">Seek</span>
-              <input
-                type="range"
-                min={0}
-                max={Math.max(durationMs, 1)}
-                step={250}
-                value={Math.min(positionMs, durationMs)}
-                disabled={!movieTracksPublished || !durationMs || busy}
-                aria-label="Movie position"
-                className="min-h-11 min-w-0 flex-1 accent-primary"
-                onChange={(event) =>
-                  seekMovie(Number(event.currentTarget.value))
-                }
-                onPointerUp={commitSeek}
-                onKeyUp={commitSeek}
-              />
-              <span className="font-mono text-xs">
-                {Math.floor(positionMs / 60000)}:
-                {String(Math.floor((positionMs % 60000) / 1000)).padStart(
-                  2,
-                  "0",
-                )}
-              </span>
-            </label>
+            <Button
+              size="lg"
+              variant="outline"
+              className="min-h-11 w-full sm:w-auto"
+              disabled={
+                !movieTracksPublished ||
+                busy ||
+                !controlsConnected ||
+                !participant.permissions.playbackControl ||
+                !participant.permissions.seek
+              }
+              onClick={() => skipMovie(10)}
+            >
+              <SkipForward data-icon="inline-start" />
+              Forward 10 sec
+            </Button>
           </div>
-          <label className="flex min-h-11 items-center gap-3 text-sm">
-            <Volume2 aria-hidden="true" />
-            <span className="shrink-0">Host volume</span>
+
+          <label className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 text-sm">
+            <span>Seek</span>
             <input
               type="range"
               min={0}
-              max={1}
-              step={0.05}
-              value={volume}
-              aria-label="Host movie volume"
-              className="min-h-11 min-w-0 flex-1 accent-primary"
-              onChange={(event) =>
-                setMovieVolume(Number(event.currentTarget.value))
-              }
-            />
-            <span className="w-10 text-right">{Math.round(volume * 100)}%</span>
-          </label>
-          <label className="flex min-h-11 items-center gap-2 text-sm">
-            Playback speed
-            <select
-              className="min-h-11 rounded border border-on-player-surface/30 bg-transparent px-2 py-1"
-              aria-label="Movie playback speed"
-              value={videoRef.current?.playbackRate ?? 1}
+              max={Math.max(durationMs, 1)}
+              step={250}
+              value={Math.min(positionMs, durationMs)}
               disabled={
                 !movieTracksPublished ||
+                !durationMs ||
+                busy ||
                 !controlsConnected ||
-                !participant.permissions.playbackRate
+                !participant.permissions.playbackControl ||
+                !participant.permissions.seek
               }
-              onChange={(event) =>
-                setPlaybackRate(Number(event.currentTarget.value))
-              }
-            >
-              {[0.5, 0.75, 1, 1.25, 1.5, 2].map((rate) => (
-                <option key={rate} value={rate}>
-                  {rate}×
-                </option>
-              ))}
-            </select>
+              aria-label="Movie position"
+              className="min-h-11 min-w-0 flex-1 accent-primary"
+              onChange={(event) => seekMovie(Number(event.currentTarget.value))}
+              onPointerUp={commitSeek}
+              onKeyUp={commitSeek}
+            />
+            <span className="font-mono text-xs">
+              {Math.floor(positionMs / 60000)}:
+              {String(Math.floor((positionMs % 60000) / 1000)).padStart(2, "0")}
+            </span>
           </label>
-        </div>
 
-        <div className="flex flex-wrap gap-2 border-t border-on-player-surface/20 pt-3">
-          <Button
-            size="lg"
-            variant="outline"
-            className="min-h-11"
-            disabled={
-              !participant.permissions.camera ||
-              mediaState !== "connected" ||
-              busy
-            }
-            onClick={() => void toggleCamera()}
-          >
-            {cameraEnabled ? (
-              <CameraOff data-icon="inline-start" />
-            ) : (
-              <Camera data-icon="inline-start" />
-            )}
-            {cameraEnabled ? "Camera off" : "Camera on"}
-          </Button>
-          <Button
-            size="lg"
-            variant="outline"
-            className="min-h-11"
-            disabled={
-              !participant.permissions.microphone ||
-              mediaState !== "connected" ||
-              busy
-            }
-            onClick={() => void toggleMicrophone()}
-          >
-            {microphoneEnabled ? (
-              <MicOff data-icon="inline-start" />
-            ) : (
-              <Mic data-icon="inline-start" />
-            )}
-            {microphoneEnabled ? "Mute microphone" : "Enable microphone"}
-          </Button>
-          <p className="self-center text-sm opacity-80">
-            Camera and microphone publish separately from the movie tracks.
-          </p>
-        </div>
+          <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+            <label className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 text-sm">
+              <Volume2 aria-hidden="true" />
+              <span>Host volume · local</span>
+              <span className="w-10 text-right">
+                {Math.round(volume * 100)}%
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={volume}
+                aria-label="Host movie volume"
+                className="col-span-3 min-h-11 min-w-0 w-full accent-primary"
+                onChange={(event) =>
+                  setMovieVolume(Number(event.currentTarget.value))
+                }
+              />
+            </label>
+            <label className="flex min-w-0 items-center justify-between gap-3 text-sm">
+              <span>Playback speed</span>
+              <select
+                className="min-h-11 min-w-20 rounded border border-on-player-surface/30 bg-transparent px-2 py-1"
+                aria-label="Movie playback speed"
+                value={videoRef.current?.playbackRate ?? 1}
+                disabled={
+                  !movieTracksPublished ||
+                  busy ||
+                  !controlsConnected ||
+                  !participant.permissions.playbackRate
+                }
+                onChange={(event) =>
+                  setPlaybackRate(Number(event.currentTarget.value))
+                }
+              >
+                {[0.5, 0.75, 1, 1.25, 1.5, 2].map((rate) => (
+                  <option key={rate} value={rate}>
+                    {rate}×
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section
+          className="grid min-w-0 gap-3 border-t border-on-player-surface/20 pt-4"
+          aria-label="Host camera and microphone controls"
+        >
+          <div>
+            <h4 className="font-semibold">Camera and microphone</h4>
+            <p className="text-sm opacity-75">
+              These publish separately from the movie tracks.
+            </p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Button
+              size="lg"
+              variant="outline"
+              className="min-h-11 w-full"
+              disabled={
+                !participant.permissions.camera ||
+                mediaState !== "connected" ||
+                busy
+              }
+              onClick={() => void toggleCamera()}
+            >
+              {cameraEnabled ? (
+                <CameraOff data-icon="inline-start" />
+              ) : (
+                <Camera data-icon="inline-start" />
+              )}
+              {cameraEnabled ? "Camera off" : "Camera on"}
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              className="min-h-11 w-full"
+              disabled={
+                !participant.permissions.microphone ||
+                mediaState !== "connected" ||
+                busy
+              }
+              onClick={() => void toggleMicrophone()}
+            >
+              {microphoneEnabled ? (
+                <MicOff data-icon="inline-start" />
+              ) : (
+                <Mic data-icon="inline-start" />
+              )}
+              {microphoneEnabled ? "Mute microphone" : "Enable microphone"}
+            </Button>
+          </div>
+        </section>
       </div>
 
       {pageHidden && movieTracksPublished && (

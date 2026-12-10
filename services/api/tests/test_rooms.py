@@ -9,13 +9,15 @@ from app.repositories.redis_rooms import RedisRoomRepository
 from app.schemas.contracts import RoomCreationRequest
 
 
-def create_room(client, participant_limit: int = 6) -> dict:
+def create_room(
+    client, participant_limit: int = 6, playback_permission: str = "host"
+) -> dict:
     response = client.post(
         "/api/v1/rooms",
         json={
             "name": "Movie night",
             "participantLimit": participant_limit,
-            "playbackPermission": "host",
+            "playbackPermission": playback_permission,
         },
     )
     assert response.status_code == 201
@@ -44,6 +46,54 @@ def test_room_creation_returns_secure_host_session_and_private_state(api_client)
     assert created["room"]["participants"] == [created["participant"]]
     assert "sessionCredential" not in created["room"]
     assert "sessionCredential" not in created["participant"]
+
+
+@pytest.mark.parametrize(
+    ("playback_permission", "guest_can_control"),
+    [("host", False), ("all", True)],
+)
+def test_joined_guest_inherits_room_playback_permission(
+    api_client, playback_permission: str, guest_can_control: bool
+):
+    client, _ = api_client
+    created = create_room(client, playback_permission=playback_permission)
+    member = join_room(client, created["room"]["code"], "Alex")
+
+    host_permissions = created["participant"]["permissions"]
+    guest_permissions = member["participant"]["permissions"]
+    assert host_permissions["playbackControl"] is True
+    assert host_permissions["seek"] is True
+    assert host_permissions["playbackRate"] is True
+    assert guest_permissions["playbackControl"] is guest_can_control
+    assert guest_permissions["seek"] is guest_can_control
+    assert guest_permissions["playbackRate"] is guest_can_control
+
+
+def test_policy_update_applies_to_joined_and_future_guests(api_client):
+    client, _ = api_client
+    created = create_room(client)
+    code = created["room"]["code"]
+    existing_guest = join_room(client, code, "Existing guest")
+
+    response = client.patch(
+        f"/api/v1/rooms/{code}/policy",
+        json={"playbackPermission": "all"},
+        headers={"Authorization": f"Bearer {created['sessionCredential']}"},
+    )
+    updated_guest = next(
+        participant
+        for participant in response.json()["room"]["participants"]
+        if participant["id"] == existing_guest["participant"]["id"]
+    )
+    future_guest = join_room(client, code, "Future guest")
+
+    assert response.status_code == 200
+    assert updated_guest["permissions"]["playbackControl"] is True
+    assert updated_guest["permissions"]["seek"] is True
+    assert updated_guest["permissions"]["playbackRate"] is True
+    assert future_guest["participant"]["permissions"]["playbackControl"] is True
+    assert future_guest["participant"]["permissions"]["seek"] is True
+    assert future_guest["participant"]["permissions"]["playbackRate"] is True
 
 
 def test_versioned_health_routes_are_available_through_api_prefix(api_client):

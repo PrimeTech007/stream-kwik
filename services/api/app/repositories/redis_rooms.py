@@ -70,12 +70,19 @@ local limit = tonumber(redis.call('HGET', KEYS[1], 'participant_limit'))
 if current_count >= limit then
   return {-409, ''}
 end
-redis.call('HSET', KEYS[2], ARGV[2], ARGV[3])
+local participant = cjson.decode(ARGV[3])
+local can_control_playback =
+  redis.call('HGET', KEYS[1], 'playback_permission') == 'all'
+participant['permissions']['playbackControl'] = can_control_playback
+participant['permissions']['seek'] = can_control_playback
+participant['permissions']['playbackRate'] = can_control_playback
+local participant_json = cjson.encode(participant)
+redis.call('HSET', KEYS[2], ARGV[2], participant_json)
 redis.call('HSET', KEYS[3], ARGV[4], ARGV[2])
 local ttl = redis.call('TTL', KEYS[1])
 redis.call('EXPIRE', KEYS[2], ttl)
 redis.call('EXPIRE', KEYS[3], ttl)
-return {1, ARGV[3]}
+return {1, participant_json}
 """
 
 LEAVE_ROOM_SCRIPT = """
@@ -168,6 +175,10 @@ if not member_json then
 end
 local member = cjson.decode(member_json)
 local permissions = member['permissions']
+if member['role'] ~= 'HOST'
+  and redis.call('HGET', KEYS[1], 'playback_permission') ~= 'all' then
+  return {-403, ''}
+end
 if not permissions['playbackControl'] then
   return {-403, ''}
 end
