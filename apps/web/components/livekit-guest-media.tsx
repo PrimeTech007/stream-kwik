@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Camera, CameraOff, Mic, MicOff, Play, Volume2 } from "lucide-react";
+import { Camera, CameraOff, Mic, MicOff, Volume2 } from "lucide-react";
 import type { Room as RoomContract } from "@stream-kwik/shared";
 import {
   LiveKitMediaSession,
@@ -10,6 +10,7 @@ import {
   type SubscribedTrack,
 } from "@stream-kwik/media";
 import { Button } from "@/components/ui/button";
+import { MoviePlayer } from "@/components/movie-player";
 import { getLiveKitToken } from "@/lib/api";
 
 type Props = {
@@ -427,226 +428,109 @@ export function LiveKitGuestMedia({ room, roomId, onPlaybackUpdate }: Props) {
     ownParticipant?.permissions.playbackControl,
   );
 
+  const canSeek = Boolean(ownParticipant?.permissions.seek);
+  const canChangeRate = Boolean(ownParticipant?.permissions.playbackRate);
+  const canUseCamera = Boolean(ownParticipant?.permissions.camera);
+  const canUseMicrophone = Boolean(ownParticipant?.permissions.microphone);
+  const currentStatus: "playing" | "paused" =
+  room?.playbackState.status === "playing" ? "playing" : "paused";
+  const currentRate = room?.playbackState.playbackRate ?? 1;
+
+  const toggleSharedPlayback = useCallback(() => {
+    if (!room || !canControlPlayback || mediaState !== "connected") return;
+    onPlaybackUpdate(
+      currentStatus === "playing" ? "paused" : "playing",
+      positionMs,
+      currentRate,
+    );
+  }, [room, canControlPlayback, mediaState, onPlaybackUpdate, currentStatus, positionMs, currentRate]);
+
+  const skipSharedPlayback = useCallback((seconds: -10 | 10) => {
+    if (!room || !canSeek || mediaState !== "connected") return;
+    onPlaybackUpdate(currentStatus, Math.max(0, positionMs + seconds * 1000), currentRate);
+  }, [room, canSeek, mediaState, onPlaybackUpdate, currentStatus, positionMs, currentRate]);
+
+  const changeSharedPlaybackRate = useCallback((rate: number) => {
+    if (!room || !canChangeRate || mediaState !== "connected") return;
+    onPlaybackUpdate(currentStatus, positionMs, rate);
+  }, [room, canChangeRate, mediaState, onPlaybackUpdate, currentStatus, positionMs]);
+
   return (
-    <section
-      className="flex w-full min-w-0 flex-col gap-4"
-      aria-label="Live media"
-    >
-      <div className="min-w-0 rounded-xl bg-player-surface p-3 text-on-player-surface sm:p-4">
+    <section className="flex w-full min-w-0 flex-col gap-4" aria-label="Live media">
+      <MoviePlayer
+        isPlaying={currentStatus === "playing"}
+        currentTimeMs={positionMs}
+        durationMs={null}
+        playbackRate={currentRate}
+        controlsEnabled={Boolean(room && canControlPlayback && mediaState === "connected")}
+        seekEnabled={canSeek}
+        playbackRateEnabled={canChangeRate}
+        onTogglePlayback={toggleSharedPlayback}
+        onSkip={skipSharedPlayback}
+        onPlaybackRateChange={changeSharedPlaybackRate}
+        fullscreenExtras={
+          <div className="flex items-center gap-2 rounded-full border border-white/10 bg-black/65 p-1 shadow-lg backdrop-blur-md">
+            <Button type="button" size="sm" variant="outline" className="min-h-9 border-white/20 bg-white/10 text-white hover:bg-white/20" disabled={!canUseCamera || mediaState !== "connected" || cameraBusy} onClick={() => void toggleCamera()}>
+              {cameraEnabled ? <CameraOff data-icon="inline-start" /> : <Camera data-icon="inline-start" />}
+              {cameraEnabled ? "Camera off" : "Camera on"}
+            </Button>
+            <Button type="button" size="sm" variant="outline" className="min-h-9 border-white/20 bg-white/10 text-white hover:bg-white/20" disabled={!canUseMicrophone || mediaState !== "connected" || microphoneBusy} onClick={() => void toggleMicrophone()}>
+              {microphoneEnabled ? <MicOff data-icon="inline-start" /> : <Mic data-icon="inline-start" />}
+              {microphoneEnabled ? "Mute mic" : "Enable mic"}
+            </Button>
+          </div>
+        }
+        participantsPanel={
+          <div className="grid gap-3 sm:grid-cols-2">
+            {cameraTracks.map((item) => (
+              <figure key={trackKey(item)} className="rounded-xl border border-white/10 bg-black/30 p-2">
+                <AttachedVideo item={item} onMediaError={reportMediaError} />
+                <figcaption className="px-1 pt-2 text-sm font-medium text-white">{item.participant.name || "Participant"}</figcaption>
+              </figure>
+            ))}
+          </div>
+        }
+      >
         {movieTrack ? (
-          <AttachedVideo
-            item={movieTrack}
-            onFrameDecoded={reportDecodedFrame}
-            onMediaError={reportMediaError}
-          />
+          <AttachedVideo item={movieTrack} onFrameDecoded={reportDecodedFrame} onMediaError={reportMediaError} />
         ) : (
-          <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-lg bg-black/70 text-center">
+          <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-xl bg-black text-center text-white">
             <Volume2 className="size-8 opacity-70" aria-hidden="true" />
             <p className="font-medium">Waiting for the host&apos;s movie</p>
-            <p className="text-sm opacity-70">
-              {mediaState === "connected"
-                ? "LiveKit connected; no movie video track is published yet."
-                : `Live media ${mediaState}.`}
-            </p>
+            <p className="px-4 text-sm text-white/65">{mediaState === "connected" ? "LiveKit connected; no movie video track is published yet." : `Live media ${mediaState}.`}</p>
           </div>
         )}
-        {tracks
-          .filter((item) => item.track.kind === Track.Kind.Audio)
-          .map((item) => (
-            <AttachedAudio
-              key={trackKey(item)}
-              item={item}
-              retrySignal={audioRetrySignal}
-              onPlaybackBlocked={reportPlaybackBlocked}
-              onPlaybackStarted={reportPlaybackStarted}
-              onPlaybackStopped={reportPlaybackStopped}
-              onMediaError={reportMediaError}
-            />
-          ))}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm">
-            Media: <span className="font-semibold">{mediaState}</span>
-            {movieTrack
-              ? decodedMovieTrack === movieTrack.track
-                ? " · Movie frame decoded"
-                : " · Movie video subscribed; waiting for a decoded frame"
-              : ""}
-            {movieAudioTracks.length
-              ? playingAudioTracks.includes(movieAudioTracks[0].track)
-                ? " · Movie audio playing"
-                : " · Movie audio subscribed; waiting for playback"
-              : ""}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {(!canPlayAudio || blockedAudioTracks.length > 0) && (
-              <Button
-                size="lg"
-                variant="secondary"
-                className="min-h-11"
-                onClick={() => void enableAudioPlayback()}
-              >
-                <Volume2 data-icon="inline-start" />
-                Tap to enable audio
-              </Button>
-            )}
-            <Button
-              size="lg"
-              variant="outline"
-              className="min-h-11"
-              disabled={
-                !ownParticipant?.permissions.camera ||
-                mediaState !== "connected" ||
-                cameraBusy
-              }
-              onClick={() => void toggleCamera()}
-            >
-              {cameraEnabled ? (
-                <CameraOff data-icon="inline-start" />
-              ) : (
-                <Camera data-icon="inline-start" />
-              )}
-              {cameraBusy
-                ? "Camera…"
-                : cameraEnabled
-                  ? "Camera off"
-                  : "Camera on"}
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="min-h-11"
-              disabled={
-                !ownParticipant?.permissions.microphone ||
-                mediaState !== "connected" ||
-                microphoneBusy
-              }
-              onClick={() => void toggleMicrophone()}
-            >
-              {microphoneEnabled ? (
-                <MicOff data-icon="inline-start" />
-              ) : (
-                <Mic data-icon="inline-start" />
-              )}
-              {microphoneBusy
-                ? "Microphone…"
-                : microphoneEnabled
-                  ? "Mute"
-                  : "Unmute"}
-            </Button>
-          </div>
-        </div>
-        {room && (
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Button
-              size="lg"
-              variant="secondary"
-              className="min-h-11"
-              disabled={!canControlPlayback || mediaState !== "connected"}
-              onClick={() =>
-                onPlaybackUpdate(
-                  room.playbackState.status === "playing"
-                    ? "paused"
-                    : "playing",
-                  positionMs,
-                  room.playbackState.playbackRate,
-                )
-              }
-            >
-              <Play data-icon="inline-start" />
-              {room.playbackState.status === "playing"
-                ? "Pause host"
-                : "Play host"}
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="min-h-11"
-              disabled={
-                !ownParticipant?.permissions.seek || mediaState !== "connected"
-              }
-              onClick={() =>
-                onPlaybackUpdate(
-                  room.playbackState.status === "playing"
-                    ? "playing"
-                    : "paused",
-                  Math.max(0, positionMs - 10_000),
-                  room.playbackState.playbackRate,
-                )
-              }
-            >
-              −10s
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="min-h-11"
-              disabled={
-                !ownParticipant?.permissions.seek || mediaState !== "connected"
-              }
-              onClick={() =>
-                onPlaybackUpdate(
-                  room.playbackState.status === "playing"
-                    ? "playing"
-                    : "paused",
-                  positionMs + 10_000,
-                  room.playbackState.playbackRate,
-                )
-              }
-            >
-              +10s
-            </Button>
-            <label className="flex items-center gap-2 text-sm">
-              Rate
-              <select
-                className="min-h-11 rounded border border-border bg-background px-2 py-1 text-foreground"
-                value={room.playbackState.playbackRate}
-                disabled={
-                  !ownParticipant?.permissions.playbackRate ||
-                  mediaState !== "connected"
-                }
-                onChange={(event) =>
-                  onPlaybackUpdate(
-                    room.playbackState.status === "playing"
-                      ? "playing"
-                      : "paused",
-                    positionMs,
-                    Number(event.currentTarget.value),
-                  )
-                }
-              >
-                {[0.5, 0.75, 1, 1.25, 1.5, 2].map((rate) => (
-                  <option key={rate} value={rate}>
-                    {rate}×
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-        )}
-      </div>
+      </MoviePlayer>
 
-      {mediaError && (
-        <p
-          role="alert"
-          className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive"
-        >
-          {mediaError}
+      {tracks.filter((item) => item.track.kind === Track.Kind.Audio).map((item) => (
+        <AttachedAudio key={trackKey(item)} item={item} retrySignal={audioRetrySignal} onPlaybackBlocked={reportPlaybackBlocked} onPlaybackStarted={reportPlaybackStarted} onPlaybackStopped={reportPlaybackStopped} onMediaError={reportMediaError} />
+      ))}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3">
+        <p className="min-w-0 text-sm">
+          Media: <span className="font-semibold">{mediaState}</span>
+          {movieTrack ? decodedMovieTrack === movieTrack.track ? " · Movie frame decoded" : " · Movie video subscribed; waiting for a decoded frame" : ""}
+          {movieAudioTracks.length ? playingAudioTracks.includes(movieAudioTracks[0].track) ? " · Movie audio playing" : " · Movie audio subscribed; waiting for playback" : ""}
         </p>
-      )}
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        {cameraTracks.map((item) => (
-          <figure
-            key={trackKey(item)}
-            className="rounded-lg border border-border bg-surface p-2"
-          >
-            <AttachedVideo item={item} onMediaError={reportMediaError} />
-            <figcaption className="px-1 pt-2 text-sm font-medium">
-              {item.participant.name || "Participant"}
-            </figcaption>
-          </figure>
-        ))}
+        {(!canPlayAudio || blockedAudioTracks.length > 0) && (
+          <Button size="lg" variant="secondary" className="min-h-11" onClick={() => void enableAudioPlayback()}>
+            <Volume2 data-icon="inline-start" />Tap to enable audio
+          </Button>
+        )}
       </div>
+
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Button size="lg" variant={cameraEnabled ? "secondary" : "outline"} className="min-h-11 w-full" disabled={!canUseCamera || mediaState !== "connected" || cameraBusy} onClick={() => void toggleCamera()}>
+          {cameraEnabled ? <CameraOff data-icon="inline-start" /> : <Camera data-icon="inline-start" />}
+          {cameraBusy ? "Camera…" : cameraEnabled ? "Camera off" : "Camera on"}
+        </Button>
+        <Button size="lg" variant={microphoneEnabled ? "secondary" : "outline"} className="min-h-11 w-full" disabled={!canUseMicrophone || mediaState !== "connected" || microphoneBusy} onClick={() => void toggleMicrophone()}>
+          {microphoneEnabled ? <MicOff data-icon="inline-start" /> : <Mic data-icon="inline-start" />}
+          {microphoneBusy ? "Microphone…" : microphoneEnabled ? "Mute microphone" : "Enable microphone"}
+        </Button>
+      </div>
+
+      {mediaError && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{mediaError}</p>}
     </section>
   );
 }

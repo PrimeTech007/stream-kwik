@@ -114,6 +114,7 @@ export function MoviePlayer({
   const [fullscreenNotice, setFullscreenNotice] = useState("");
 
   const isFullscreen = nativeFullscreen || fallbackFullscreen;
+  const currentVolume = volume ?? 1;
   const hasVolumeControl =
     volume !== undefined && typeof onVolumeChange === "function";
   const hiddenWhilePlaying = !controlsVisible && isPlaying;
@@ -180,15 +181,13 @@ export function MoviePlayer({
     if (volume !== undefined && volume > 0) lastVolumeRef.current = volume;
   }, [volume]);
 
-  useEffect(
-    () => () => {
-      clearHideTimer();
-      if (document.fullscreenElement === playerRef.current) {
-        void document.exitFullscreen();
-      }
-    },
-    [clearHideTimer],
-  );
+
+useEffect(() => {
+  return () => {
+    clearHideTimer();
+  };
+}, [clearHideTimer]);
+
 
   async function toggleFullscreen() {
     const player = playerRef.current;
@@ -238,7 +237,7 @@ export function MoviePlayer({
   function toggleMute() {
     if (!hasVolumeControl || !onVolumeChange || !volumeEnabled) return;
     updateVolume(
-      volume > 0 ? 0 : Math.max(0.35, lastVolumeRef.current),
+      currentVolume > 0 ? 0 : Math.max(0.35, lastVolumeRef.current),
     );
   }
 
@@ -397,14 +396,14 @@ export function MoviePlayer({
               {hasVolumeControl && (
                 <div className="flex min-w-0 items-center gap-1">
                   <ControlButton
-                    label={volume > 0 ? "Mute movie audio" : "Unmute movie audio"}
+                    label={currentVolume > 0 ? "Mute movie audio" : "Unmute movie audio"}
                     onClick={toggleMute}
                     disabled={!volumeEnabled}
                     className="size-10"
                   >
-                    {volume === 0 ? (
+                    {currentVolume === 0 ? (
                       <VolumeX className="size-5" aria-hidden="true" />
-                    ) : volume < 0.5 ? (
+                    ) : currentVolume < 0.5 ? (
                       <Volume1 className="size-5" aria-hidden="true" />
                     ) : (
                       <Volume2 className="size-5" aria-hidden="true" />
@@ -415,7 +414,7 @@ export function MoviePlayer({
                     min={0}
                     max={1}
                     step={0.05}
-                    value={volume}
+                    value={currentVolume}
                     disabled={!volumeEnabled}
                     aria-label="Movie volume"
                     className="h-4 w-16 cursor-pointer accent-white disabled:opacity-50 sm:w-24"
