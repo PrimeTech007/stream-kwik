@@ -513,7 +513,7 @@ export function LiveKitGuestMedia({ room, roomId, onPlaybackUpdate }: Props) {
           {movieAudioTracks.length ? playingAudioTracks.includes(movieAudioTracks[0].track) ? " · Movie audio playing" : " · Movie audio subscribed; waiting for playback" : ""}
         </p>
         {(!canPlayAudio || blockedAudioTracks.length > 0) && (
-          <Button size="lg" variant="secondary" className="min-h-11" onClick={() => void enableAudioPlayback()}>
+          <Button size="lg" variant="secondary" className="min-h-12 border-border bg-background text-foreground hover:bg-muted disabled:opacity-50" onClick={() => void enableAudioPlayback()}>
             <Volume2 data-icon="inline-start" />Tap to enable audio
           </Button>
         )}

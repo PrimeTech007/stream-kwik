@@ -868,7 +868,7 @@ export function LiveKitHostMedia({
             <Button
               size="lg"
               variant="outline"
-              className="min-h-11 w-full"
+              className="min-h-12 w-full border-border bg-background text-foreground hover:bg-muted disabled:opacity-50"
               disabled={
                 !participant.permissions.camera ||
                 mediaState !== "connected" ||
@@ -886,7 +886,7 @@ export function LiveKitHostMedia({
             <Button
               size="lg"
               variant="outline"
-              className="min-h-11 w-full"
+              className="min-h-12 w-full border-border bg-background text-foreground hover:bg-muted disabled:opacity-50"
               disabled={
                 !participant.permissions.microphone ||
                 mediaState !== "connected" ||
