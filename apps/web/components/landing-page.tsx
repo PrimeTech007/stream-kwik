@@ -109,27 +109,41 @@ function RoomPreview() {
           Preview
         </span>
       </CardHeader>
-      <CardContent className="p-0">
-        <div className="relative flex aspect-video flex-col items-center justify-center gap-3 overflow-hidden rounded-xl bg-player-surface px-6 text-center text-on-player-surface">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(49,95,234,0.2),transparent_58%)]"
-          />
-          <Clapperboard
-            aria-hidden="true"
-            className="relative size-10 text-white/80"
-          />
-          <div className="relative">
-            <p className="font-heading text-lg font-semibold">
-              Your room, ready for movie night
-            </p>
-            <p className="mt-1 text-sm text-white/70">No media connected</p>
-          </div>
-          <span className="absolute bottom-3 left-3 rounded-full border border-white/20 bg-black/40 px-3 py-1 text-xs text-white/80">
-            Interface preview · Not a live session
-          </span>
-        </div>
-      </CardContent>
+<CardContent className="p-0">
+  <div
+    className="relative flex aspect-video flex-col items-center justify-center gap-3 overflow-hidden rounded-xl bg-player-surface px-6 text-center text-on-player-surface"
+    style={{
+      backgroundImage: `url('/stream-kwik-logo.png')`, // Yahan apni image ka path ya FastAPI se aane wala URL dalein
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+      backgroundRepeat: "no-repeat",
+    }}
+  >
+    {/* Dark overlay taaki background image ke upar text easily readable rahe */}
+    <div
+      aria-hidden="true"
+      className="absolute inset-0"
+      style={{
+        backgroundColor: "rgba(0, 0, 0, 0.55)",
+      }}
+    />
+
+    <Clapperboard
+      aria-hidden="true"
+      className="relative z-10 size-10 text-white/80"
+    />
+    <div className="relative z-10">
+      <p className="font-heading text-lg font-semibold text-white">
+        Your room, ready for movie night
+      </p>
+      <p className="mt-1 text-sm text-white/70">No media connected</p>
+    </div>
+    <span className="absolute bottom-3 left-3 z-10 rounded-full border border-white/20 bg-black/40 px-3 py-1 text-xs text-white/80">
+      Interface preview · Not a live session
+    </span>
+  </div>
+</CardContent>
+
     </Card>
   );
 }

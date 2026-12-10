@@ -633,7 +633,7 @@ export function HostApp() {
     <main className="host-app">
       <header className="host-header">
         <div className="brand-lockup">
-          <img src="/stream-kwik-logo.png" alt="" />
+          <img src="/stream-kwik-logo.png" alt="logo" />
           <div>
             <h1>Stream Kwik</h1>
             <p>Windows host · media lab</p>

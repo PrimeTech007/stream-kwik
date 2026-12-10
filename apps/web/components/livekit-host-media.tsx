@@ -22,6 +22,7 @@ import {
 } from "@stream-kwik/media";
 import { Button } from "@/components/ui/button";
 import { getLiveKitToken } from "@/lib/api";
+import { MoviePlayer } from "@/components/movie-player";
 import { seekMovieBy } from "@/lib/playback-controls";
 
 type Props = {
@@ -500,7 +501,7 @@ export function LiveKitHostMedia({
     setPositionMs(video.currentTime * 1000);
   }
 
-  function commitSeek() {
+  function commitSeek(position?: number) {
     const video = videoRef.current;
     if (
       !video ||
@@ -510,6 +511,10 @@ export function LiveKitHostMedia({
       !participant.permissions.seek
     ) {
       return;
+    }
+    if (position !== undefined && Number.isFinite(position)) {
+      video.currentTime = Math.max(0, Math.min(durationMs, position)) / 1000;
+      setPositionMs(video.currentTime * 1000);
     }
     onPlaybackUpdate(
       video.paused ? "paused" : "playing",
