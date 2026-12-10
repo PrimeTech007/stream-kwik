@@ -103,6 +103,11 @@ connection limits can matter in serverless environments. Each active room
 WebSocket opens a Redis Pub/Sub connection; test the expected number of
 simultaneous rooms against the selected Upstash plan before relying on it.
 
+The API reads `REDIS_URL` from the process environment (which takes precedence
+over `.env`). On Vercel production/preview or when `NODE_ENV=production`, startup
+now rejects a missing/default or loopback Redis URL before attempting the
+connection. Local development retains `redis://localhost:6379/0`.
+
 The API currently does not consume `SESSION_SECRET`; room credentials are
 generated randomly and stored as digests in Redis. `DATABASE_URL`, `WEB_URL`,
 and `API_URL` are not needed by these Vercel services. Do not set or expose
@@ -184,6 +189,25 @@ Test this independently from the HTTP health checks:
 If HTTP works but the WebSocket upgrade fails, inspect the Vercel function logs,
 Fluid Compute setting, rewrite order, and plan duration. Do not treat successful
 HTTP routing as evidence of WebSocket support.
+
+### Python handler import error
+
+The backend service uses the documented FastAPI `app.main:app` entrypoint and
+the function config key `app/main.py`. The reported
+`ImportError: cannot import name 'vc_handler' from 'vercel_runtime.vc_init'`
+comes from Vercel-generated `vc__handler__python.py`, before the application
+entrypoint is imported. It indicates that the generated handler expects a
+symbol that the Python runtime module in that deployment does not provide; it
+is not a Redis or FastAPI application exception.
+
+The repository does not pin or vendor `vercel-runtime`, and the service
+configuration matches Vercel's documented FastAPI/Services shape. There is no
+supported project-level runtime pin that can safely correct this internal
+handler mismatch. Do not add a private runtime dependency or change the
+frontend/API rewrites to mask it. If it persists on a fresh Vercel build, send
+Vercel Support the deployment ID, selected Python version, and complete
+redacted runtime trace so they can identify or refresh the incompatible
+builder/runtime artifact. Never include Redis or LiveKit credentials.
 
 ### Redis and LiveKit
 

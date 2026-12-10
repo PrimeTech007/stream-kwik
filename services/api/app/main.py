@@ -46,15 +46,16 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        app_settings.validate_redis_configuration()
         client = redis_client or Redis.from_url(
             app_settings.redis_url,
             encoding="utf-8",
             decode_responses=True,
         )
-        await client.ping()
-        app.state.redis = client
-        app.state.settings = app_settings
         try:
+            await client.ping()
+            app.state.redis = client
+            app.state.settings = app_settings
             yield
         finally:
             if owns_redis_client:
