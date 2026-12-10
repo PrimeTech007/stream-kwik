@@ -246,6 +246,30 @@ useEffect(() => {
     setScrubPositionMs(null);
   }
 
+ function handlePlayerPointerDown(
+  event: React.PointerEvent<HTMLDivElement>,
+) {
+  const target = event.target;
+
+  // Actual controls par click karne se hide/show toggle nahi hoga.
+  if (
+    target instanceof Element &&
+    target.closest(
+      "button, input, select, textarea, a, [role='button']",
+    )
+  ) {
+    return;
+  }
+
+  // Empty video area par click/tap.
+  if (isPlaying && controlsVisible) {
+    clearHideTimer();
+    setControlsVisible(false);
+  } else {
+    showControls();
+  }
+}
+
   const rootClassName = isFullscreen
     ? "fixed inset-0 z-[100] flex h-[100dvh] w-screen flex-col overflow-hidden rounded-none bg-black text-white"
     : "relative w-full min-w-0 text-white";
@@ -264,9 +288,12 @@ useEffect(() => {
       role="region"
       aria-label="Movie player"
       className={rootClassName}
-      onPointerMove={showControls}
-      onPointerDown={showControls}
-      onTouchStart={showControls}
+    onPointerMove={(event) => {
+        if (event.pointerType === "mouse") {
+          showControls();
+        }
+      }}
+      onPointerDown={handlePlayerPointerDown}
       onFocusCapture={showControls}
       onBlurCapture={() => window.setTimeout(showControls, 0)}
     >
