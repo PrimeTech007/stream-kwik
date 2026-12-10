@@ -65,7 +65,7 @@ export function captureMovieTracks(video: HTMLVideoElement): {
     captureElement.captureStream ?? captureElement.mozCaptureStream;
   if (!capture) {
     throw new Error(
-      "This Chromium runtime does not support video captureStream(). Movie sharing is unavailable.",
+      "This browser does not support video captureStream(). Movie sharing is unavailable.",
     );
   }
 

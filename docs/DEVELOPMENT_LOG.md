@@ -1,5 +1,53 @@
 # Development log
 
+## 2026-12-10 — Browser media capability gate
+
+- Recorded the approved browser-only host decision: the same Next.js website
+  serves hosts and guests, mobile hosting is mandatory, and Electron is
+  deprecated but preserved until browser functionality is verified. Existing
+  FastAPI, Redis, LiveKit, room/session contracts, and playback synchronization
+  remain the architecture.
+- Added `/media-capabilities`, a local-file diagnostic that does not upload the
+  selected file or publish to LiveKit. It measures media-element capture API
+  availability, captured video/audio tracks and settings, decoded-frame
+  progression, audio RMS activity, pause/resume/seek behavior, and track stop.
+- Documented the exact probe methodology and target-environment status in
+  `docs/BROWSER_MEDIA_COMPATIBILITY.md`; Android Chrome, desktop Chrome, and
+  iOS Safari physical results are still untested. No compatibility or remote
+  media-delivery claim is made.
+- Updated the active roadmap, product/architecture docs, and legacy Electron
+  testing instructions to identify the browser capability gate and avoid
+  treating Electron results as browser evidence.
+- The route compiled in the Next.js production build and responded with HTTP 200. Browser inspection at a 390×844 viewport confirmed the title, file
+  picker, and disabled-before-selection Start button. No local MP4 was selected
+  in this environment, so actual capture, codec, frame, and audio results
+  remain unverified. Validation passed: 21 workspace tests, web typecheck,
+  targeted ESLint, Prettier on all changed files, and the Next.js production
+  build. This validates the page and code health only, not device media capture.
+
+## 2026-12-10 — Browser host flow implementation
+
+- Implemented website host controls using the existing FastAPI room creation,
+  host session, LiveKit token, and playback WebSocket contracts. The host role
+  UI is selected using the participant ID returned by the API; server-side
+  permissions remain authoritative.
+- Added local file selection via object URL, explicit Start Streaming, decoded
+  frame readiness, separate `movie-video`/`movie-audio` LiveKit publications,
+  host playback/seek/rate/volume controls, independent camera/microphone
+  controls, guest camera subscription, and cleanup of tracks and object URLs.
+  Movie file bytes are not sent to the API or uploaded.
+- Added focused coverage for missing capture tracks, duplicate publication,
+  participant ID session storage, and the mocked website create-room/file
+  selection flow. Validation passed: `pnpm test` (24 tests), web and media
+  package typechecks, targeted ESLint, and the host-room Playwright test (1
+  passed).
+- At implementation review, physical Android/desktop browser compatibility
+  and independent media delivery tests were not run in this workspace. The
+  product owner subsequently reported that a remote guest received decoded
+  movie video and playing audio in two local browser sessions. That report is
+  not independently reproduced here and does not establish physical-device,
+  cross-network, or cloud behavior.
+
 ## 2026-12-10 — Sprint 2 media delivery and Windows host
 
 - Reused the Sprint 1 FastAPI room/session, token, Redis permission, and

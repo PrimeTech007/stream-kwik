@@ -70,9 +70,18 @@ function sessionStorageKey(roomCode: string) {
   return `stream-kwik:room-session:${roomCode.toUpperCase()}`;
 }
 
+function participantStorageKey(roomCode: string) {
+  return `stream-kwik:room-participant:${roomCode.toUpperCase()}`;
+}
+
 function getStoredCredential(roomCode: string): string | null {
   if (typeof window === "undefined") return null;
   return window.sessionStorage.getItem(sessionStorageKey(roomCode));
+}
+
+function storeParticipantId(roomCode: string, participantId: string) {
+  if (typeof window === "undefined") return;
+  window.sessionStorage.setItem(participantStorageKey(roomCode), participantId);
 }
 
 function storeCredential(
@@ -86,6 +95,7 @@ function storeCredential(
 function clearStoredCredential(roomCode: string) {
   if (typeof window !== "undefined") {
     window.sessionStorage.removeItem(sessionStorageKey(roomCode));
+    window.sessionStorage.removeItem(participantStorageKey(roomCode));
   }
 }
 
@@ -140,6 +150,7 @@ export async function createRoom(
   });
   const result = roomSessionResponseSchema.parse(payload);
   storeCredential(result.room.code, result.sessionCredential);
+  storeParticipantId(result.room.code, result.participant.id);
   return result;
 }
 
@@ -153,6 +164,7 @@ export async function joinRoom(
   try {
     const result = await joinRoomRequest(code, input, existingCredential);
     storeCredential(code, result.sessionCredential ?? existingCredential);
+    storeParticipantId(code, result.participant.id);
     return result;
   } catch (error) {
     if (
@@ -163,6 +175,7 @@ export async function joinRoom(
       clearStoredCredential(code);
       const result = await joinRoomRequest(code, input, null);
       storeCredential(code, result.sessionCredential);
+      storeParticipantId(code, result.participant.id);
       return result;
     }
     throw error;
@@ -257,4 +270,9 @@ export function getRoomWebSocketUrl(roomCode: string) {
 
 export function getRoomCredential(roomCode: string) {
   return getStoredCredential(roomCode);
+}
+
+export function getRoomParticipantId(roomCode: string) {
+  if (typeof window === "undefined") return null;
+  return window.sessionStorage.getItem(participantStorageKey(roomCode));
 }

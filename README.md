@@ -1,18 +1,20 @@
 # Stream Kwik
 
-Stream Kwik is a private, account-free watch-party and video-conferencing
-application for rooms of up to six participants, including the host. The
-existing Next.js website remains the room-code guest client; the Windows
-Electron host is planned. Product scope, architecture, media constraints, and
-acceptance gates are governed by
+Stream Kwik is a private, account-free, browser-based watch-party application
+for rooms of up to six participants, including the host. Hosts and guests use
+the same Next.js website. The Electron app is deprecated and retained only
+during browser-host verification. Product scope, architecture, media
+constraints, and acceptance gates are governed by
 [`STREAM_KWIK_MASTER_PROJECT_CONTROL.md`](./STREAM_KWIK_MASTER_PROJECT_CONTROL.md).
 
 ## Project status
 
 The existing website, pnpm workspace, and supplied Stitch references are
-preserved. Sprint 1 adds a FastAPI room service with Redis temporary state and
-LiveKit token generation. Actual audio/video transport is not yet verified and
-is not claimed to work.
+preserved. FastAPI room/session APIs use Redis temporary state and issue
+LiveKit tokens. The website host flow captures a selected local movie and
+publishes separate video/audio tracks through LiveKit. Actual Android,
+desktop-browser, and remote guest media delivery are not yet verified and are
+not claimed as working.
 
 ## Design references
 
@@ -78,6 +80,7 @@ when a future persistence phase is approved.
 - [Design implementation](./docs/DESIGN_IMPLEMENTATION.md)
 - [Component inventory](./docs/COMPONENT_INVENTORY.md)
 - [Roadmap](./docs/ROADMAP.md)
+- [Browser media compatibility report](./docs/BROWSER_MEDIA_COMPATIBILITY.md)
 - [Development log](./docs/DEVELOPMENT_LOG.md)
 - [Decisions](./docs/DECISIONS.md)
 - [Workspace audit](./docs/WORKSPACE_AUDIT.md)

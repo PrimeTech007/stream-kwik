@@ -24,18 +24,31 @@ def test_redis_url_is_loaded_from_environment(monkeypatch: pytest.MonkeyPatch) -
         "redis://default:do-not-log@localhost:6379/0",
         "redis://127.2.3.4:6379/0",
         "redis://[::1]:6379/0",
+        "redis://redis.example.test:6379/0",
+        "rediss://localhost:6379/0",
+        "rediss://127.0.0.1:6379/0",
     ],
 )
-def test_production_rejects_loopback_redis_urls(redis_url: str) -> None:
+def test_production_rejects_non_tls_or_loopback_redis_urls(redis_url: str) -> None:
     settings = Settings(
         _env_file=None,
         node_env="production",
         redis_url=redis_url,
     )
 
-    with pytest.raises(RuntimeError, match="localhost is not allowed") as error:
+    with pytest.raises(RuntimeError, match="TLS rediss:// URL") as error:
         settings.validate_redis_configuration()
     assert "do-not-log" not in str(error.value)
+
+
+def test_local_development_allows_non_tls_redis_url() -> None:
+    settings = Settings(
+        _env_file=None,
+        node_env="development",
+        redis_url="redis://localhost:6379/0",
+    )
+
+    settings.validate_redis_configuration()
 
 
 def test_production_rejects_default_redis_url() -> None:

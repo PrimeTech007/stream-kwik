@@ -1,95 +1,62 @@
-# Roadmap
+# Roadmap — browser-only hosting
 
-Phase status uses only the project-approved values. A phase is not Complete
-without its stated exit-gate evidence.
+The active product is a browser-based watch-party platform: hosts and guests
+use the same Next.js website. FastAPI, Redis, LiveKit, shared contracts, room
+authorization, and playback synchronization remain the existing architecture.
+Electron is deprecated, not deleted, and must not be used as evidence that
+browser hosting works. The permanent DigitalOcean migration plan is unchanged.
 
-| Phase                           | Status      |
-| ------------------------------- | ----------- |
-| 0 — Audit and documentation     | Complete    |
-| 1 — Monorepo foundation         | Complete    |
-| 2 — Stitch UI implementation    | In progress |
-| 3 — FastAPI/Redis room backend  | Complete    |
-| 4 — Local media technical spike | In progress |
-| 5 — Playback synchronization    | In progress |
-| 6 — Voice and social features   | Not started |
-| 7 — Temporary upload            | Not started |
-| 8 — Reliability/security/QA     | Not started |
-| 9 — Production/beta             | Not started |
+## Current sprint gates
 
-## Phase 0 — audit and documentation
+| Phase                                                     | Status                                | Exit evidence                                                                                                                                                                                                                                                 |
+| --------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 — Deprecate Electron and reuse browser-safe media logic | Complete                              | Electron explicitly deprecated and retained; shared browser-compatible LiveKit media/session lifecycle reused.                                                                                                                                                |
+| 1 — Verify browser media capabilities                     | In progress                           | Physical Android Chrome and desktop Chrome capture tests still need actual local MP4 results; investigate iOS Safari separately.                                                                                                                              |
+| 2 — Browser host room creation                            | Implemented; deployment unverified    | Website uses the existing FastAPI room/session contract and renders host controls for the server-issued host participant. Mocked E2E only; live Redis/API acceptance remains outstanding.                                                                     |
+| 3 — Local movie capture and publishing                    | Implemented; cloud acceptance pending | Explicit Start captures and publishes distinct `movie-video` and `movie-audio` tracks; missing tracks fail clearly; no original file upload. Local remote receipt is owner-reported, not independently reproduced.                                            |
+| 4 — Host/guest LiveKit integration                        | Implemented; cloud acceptance pending | Host and guest clients use named movie tracks and separate camera/microphone tracks. The product owner reports decoded remote video and playing audio in two local browser sessions; physical-device, cross-network, and cloud acceptance remain outstanding. |
+| 5 — Mobile-first behavior                                 | Partial; physical tests required      | Responsive controls and foreground interruption warning are implemented; rotation, backgrounding, permissions, and interruption recovery require real mobile-browser testing.                                                                                 |
+| 6 — Playback synchronization                              | Implemented; acceptance pending       | Host play, pause, seek, and rate updates use the existing server-authoritative WebSocket state; real end-to-end and reconnect checks remain outstanding.                                                                                                      |
+| 7 — Security and deployment readiness                     | Not started                           | Role-sensitive API validation, atomic room capacity, rate limits/TTL, Vercel Python runtime, health checks, Redis, and WebSocket routing verified.                                                                                                            |
 
-**Completed:** Workspace state recorded, supplied ZIP preserved/extracted,
-design system and 16 screens reviewed, and initial product/architecture/UI docs
-created. Missing sticker sheets are recorded as absent.
+## Current evidence
 
-## Phase 1 — monorepo and tooling foundation
+The browser capability page is `/media-capabilities`; its methodology and
+compatibility record are in `BROWSER_MEDIA_COMPATIBILITY.md`. The website now
+has host room controls, local-file capture, LiveKit publication, guest
+subscription, and playback synchronization code. Automated tests validate
+control flow and cleanup, not real browser capture or remote media delivery.
+The product owner reports that a remote guest received decoded movie video and
+playing audio in two local browser sessions. That report has not been
+independently reproduced in this workspace and does not establish physical
+device, cross-network, or cloud behavior. No physical Android Chrome, desktop
+Chrome, or iOS Safari results have been collected.
 
-**Completed:** Established pnpm workspaces, the web app, strict TypeScript,
-styling, shared packages, environment configuration, local services, and
-focused checks. A foundation production build passed before the latest UI
-routes were added.
+The existing `@stream-kwik/media` adapter provides browser-safe LiveKit room
+connection, track subscription/publication lifecycle, permission checks, and
+media cleanup. The existing website guest and playback synchronization remain
+the integration baseline. Host UI/session code in `apps/desktop` is deprecated
+and will be preserved until browser functionality is verified.
 
-**Exit gate:** All packages install; apps start; type checks, lint, formatting,
-and basic tests pass; no real secrets committed.
+## Constraints
 
-## Phase 2 — Stitch UI
+- Do not add a backend, media provider, database, or hosting provider.
+- Do not upload the selected original movie file.
+- Do not claim browser/device compatibility or production readiness before the
+  capability gate has real target-browser evidence.
+- Do not claim iOS support or uninterrupted mobile background hosting.
+- Do not claim LiveKit publication success from an SDK object/event alone;
+  verify live tracks and actual guest receipt.
+- Keep Vercel as the existing single project. Do not alter the permanent
+  DigitalOcean migration plan.
+- Chat, reactions, advanced moderation, native Android, and file hosting remain
+  out of scope.
 
-Implement all mapped screens using the shared semantic tokens and reusable
-components, including the intentionally distinct desktop, portrait, and
-landscape cinema compositions.
+## Next milestone
 
-**In progress:** Landing, authentication/guest entry, room setup/join,
-dashboard, room lobby, and a settings placeholder route are implemented. The
-existing create/join/guest/lobby surfaces now use the room API; media and
-settings capabilities remain unfinished. Remaining screens and responsive
-QA are still outstanding.
-
-## Phase 3 — FastAPI/Redis room backend
-
-**Approved target (ADR-009):** One FastAPI backend, Redis temporary state,
-server-issued guest room sessions, room lifecycle/membership and permissions,
-authenticated FastAPI WebSockets, and optional LiveKit token generation. The
-limit is six participants including the host. PostgreSQL/Prisma are postponed;
-Fastify and Socket.IO are not introduced. The existing Next.js room forms and
-lobby are wired to these services without recreating the UI.
-
-**Sprint 1 complete:** Backend source, Redis scripts, shared contracts, and web
-integration have been added. Automated tests use fakeredis; live Redis smoke
-checks passed for room creation, five guest joins, six-person capacity, and
-host leave. LiveKit tokens are permission-scoped.
-
-**Sprint 2 in progress:** A shared LiveKit JS v2 layer, web guest media
-subscriptions/device controls, host movie capture/publishing, Electron
-development app, and versioned playback controls are implemented. Runtime
-checks confirmed room creation, Redis, host LiveKit signaling, and separate
-movie track publication from a temporary H.264/AAC fixture. A real user movie,
-remote guest receipt, two-way camera/microphone, viewer playback
-synchronization, and second-device/network acceptance remain unverified.
-
-**Sprint 3 in progress:** The guest now distinguishes remote track subscription
-from decoded movie frames, reports track subscription and browser playback/
-decode failures, and offers an explicit video playback action when autoplay is
-blocked. Opt-in LAN development commands and setup steps address the default
-loopback-only API/web bindings. No physical two-device test was available;
-remote movie audio/video, two-way media, playback synchronization, TURN, and
-reconnection/cleanup remain blocked pending real-device verification.
-
-**Exit gate:** Electron host launch; selected real MP4 video and audio
-publication; website guest receives both; host and guest cameras/microphones
-work; playback controls synchronize; resource cleanup works; different-network
-test documents TURN behavior.
-
-Windows Electron host is a later milestone. Android remains postponed.
-
-## Phase 4 — local-media technical spike (critical gate)
-
-Prove actual file media transfer to another physical device, test play/pause,
-seek, and record browser/device combinations and limitations. Do not begin a
-production local-file transport before documenting the decision.
-
-## Phases 5–9
-
-Implement authoritative playback, real LiveKit voice and social features,
-private temporary uploads and cleanup, recovery/security/cross-device QA, then
-production preparation only with explicit deployment authorization. Refer to
-the master control document for detailed tasks and exit criteria.
+Run `/media-capabilities` and the complete host-to-guest flow with an audible
+local MP4 on desktop Chrome and normal-mode Android Chrome. Record browser/OS
+versions, codec details, captured track readiness/settings, frame progression,
+audio RMS, playback actions, and track cleanup. Confirm remote guest video and
+audible audio on a separate device/network. Investigate iOS Safari separately;
+do not infer its behavior from Chromium or desktop tests.

@@ -30,6 +30,27 @@ describe("movie capture and publication guards", () => {
     expect(() => captureMovieTracks(video)).toThrow("does not support");
   });
 
+  it("stops an incomplete captured stream when its audio track is missing", () => {
+    const videoTrack = {
+      kind: "video",
+      readyState: "live",
+      stop: vi.fn(),
+    } as unknown as MediaStreamTrack;
+    const stream = {
+      getVideoTracks: () => [videoTrack],
+      getAudioTracks: () => [],
+      getTracks: () => [videoTrack],
+    } as unknown as MediaStream;
+    const video = {
+      captureStream: () => stream,
+    } as unknown as HTMLVideoElement;
+
+    expect(() => captureMovieTracks(video)).toThrow(
+      "must provide live video and audio tracks",
+    );
+    expect(videoTrack.stop).toHaveBeenCalledOnce();
+  });
+
   it("reports a failed LiveKit connection and disconnects the room", async () => {
     const room = new Room();
     const connectionError = new Error("signaling unavailable");
@@ -122,6 +143,52 @@ describe("movie capture and publication guards", () => {
       "movie-audio",
     ]);
     expect(session.connectionState).toBe("connected");
+  });
+
+  it("prevents duplicate movie publication in the same room", async () => {
+    const room = new Room();
+    vi.spyOn(room, "connect").mockResolvedValue();
+    vi.spyOn(room, "disconnect").mockResolvedValue();
+    const session = new LiveKitMediaSession({}, () => room);
+    await session.connect("wss://livekit.invalid", "token");
+    const firstVideo = {
+      readyState: "live",
+      stop: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as MediaStreamTrack;
+    const firstAudio = {
+      readyState: "live",
+      stop: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as MediaStreamTrack;
+    const nextVideo = {
+      readyState: "live",
+      stop: vi.fn(),
+    } as unknown as MediaStreamTrack;
+    const nextAudio = {
+      readyState: "live",
+      stop: vi.fn(),
+    } as unknown as MediaStreamTrack;
+    const publish = vi
+      .spyOn(room.localParticipant, "publishTrack")
+      .mockImplementation(async (track) => {
+        return {
+          trackName: track === firstVideo ? "movie-video" : "movie-audio",
+          track,
+        } as LocalTrackPublication;
+      });
+
+    await session.publishMovie(firstVideo, firstAudio, { movieShare: true });
+
+    await expect(
+      session.publishMovie(nextVideo, nextAudio, { movieShare: true }),
+    ).rejects.toThrow("already published");
+    expect(publish).toHaveBeenCalledTimes(2);
+    expect(nextVideo.stop).toHaveBeenCalledOnce();
+    expect(nextAudio.stop).toHaveBeenCalledOnce();
+    await session.disconnect();
   });
 
   it("cleans up the room and published tracks when disconnected", async () => {

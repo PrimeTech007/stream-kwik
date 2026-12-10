@@ -1,4 +1,4 @@
-# Media architecture — Sprint 2
+# Media architecture — browser-host migration
 
 ## Planes and trust boundaries
 
@@ -7,8 +7,10 @@
   authenticated WebSocket are reused.
 - LiveKit carries WebRTC audio/video tracks. The application WebSocket carries
   only playback/control events; it never transports media bytes.
-- The Windows Electron renderer and website both use the shared
-  `@stream-kwik/media` adapter over LiveKit JS SDK v2.26.3.
+- The active client architecture is the Next.js website for both hosts and
+  guests. The deprecated Electron renderer also uses the shared
+  `@stream-kwik/media` adapter over LiveKit JS SDK v2.26.3; its results are not
+  evidence of browser compatibility.
 - The backend issues short-lived, room-scoped tokens. Camera and microphone
   sources are permission-scoped; the `unknown` source used by the named movie
   tracks is granted only when the server-side `movieShare` permission is true.
@@ -24,14 +26,23 @@
 | Participant camera     | `camera`       | SDK camera publication     | `camera`      |
 | Participant microphone | `microphone`   | SDK microphone publication | `microphone`  |
 
-The Electron host opens the chosen local file in an HTML video element and uses
-Chromium `HTMLMediaElement.captureStream()` to obtain both tracks. It publishes
-the video and audio tracks separately and rolls the video track back if audio
-publication fails. A missing audio track or unsupported capture API is a
-visible error; a silent movie stream is not reported as successfully shared.
-The host-specific `streamkwik://app/media/<opaque-id>` protocol streams the
-selected file from its existing drive with byte-range support. The renderer is
-never given the local filesystem path.
+The web capability probe at `/media-capabilities` opens a user-selected file
+from an object URL and measures capture API availability, actual captured track
+readiness/settings, decoded frame progression, audio activity, playback
+behavior, and track cleanup. It does not publish to LiveKit. Android Chrome,
+desktop Chrome, and iOS Safari results remain unverified; see
+`BROWSER_MEDIA_COMPATIBILITY.md`. Do not treat the Electron capture result as
+browser compatibility evidence.
+
+The website implements local object-URL preview, explicit movie capture and
+publication as separate `movie-video` and `movie-audio` tracks, host controls,
+and guest subscription using server-issued permission-scoped tokens. Missing
+capture tracks are surfaced as errors; no unverified Web Audio publishing
+workaround is substituted. No original movie file is uploaded. Physical
+browser capture and cloud playback remain unverified. The product owner
+reports decoded remote video and playing audio in two local browser sessions;
+this is not independently reproduced here and does not establish physical
+device, cross-network, or cloud compatibility.
 
 ## Playback synchronization
 
@@ -48,9 +59,10 @@ local copy of the movie.
 The shared client reports `connected` only after `Room.connect()` resolves,
 tracks successful publications only after the SDK publication event, listens
 for subscribe/unsubscribe and reconnect events, and detaches listeners/tracks
-when leaving. On movie track end it unpublishes both movie tracks. Electron
-releases capture tracks and the selected-file reference on replacement, leave,
-and window close.
+when leaving. On movie track end it unpublishes both movie tracks. The browser
+host must stop captured tracks and revoke the selected file's object URL on
+replacement and leave. Electron cleanup remains legacy behavior until the
+browser implementation is accepted.
 
 The guest distinguishes LiveKit track subscription from browser video
 decoding. The movie player reports a decoded frame only after the browser
@@ -62,7 +74,8 @@ on the viewer device.
 
 ## Current limitation
 
-This code path is implemented, but real media delivery is not accepted until a
-real MP4, a configured LiveKit service, and a second physical device verify
-movie audio/video and two-way camera/microphone. Different-network and TURN
-relay behavior are also unverified. See [TESTING.md](./TESTING.md).
+Target-browser media capture is not validated. The product owner reports local
+two-browser-session remote video/audio receipt, but no Android Chrome or
+desktop Chrome device result, iOS Safari investigation, cloud LiveKit
+publication, or different-network/TURN acceptance is available. See
+`BROWSER_MEDIA_COMPATIBILITY.md` and `TESTING.md`.

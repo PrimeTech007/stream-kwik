@@ -67,14 +67,13 @@ class Settings(BaseSettings):
 
         if (
             parsed_url is None
-            or parsed_url.scheme not in {"redis", "rediss"}
+            or parsed_url.scheme != "rediss"
             or not hostname
             or is_loopback
         ):
             raise RuntimeError(
                 "Production Redis configuration is invalid: set REDIS_URL to a "
-                "reachable remote Redis URL (redis:// or rediss://); localhost "
-                "is not allowed."
+                "reachable TLS rediss:// URL on a non-loopback host."
             )
 
 

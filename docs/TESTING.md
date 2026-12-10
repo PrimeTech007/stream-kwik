@@ -1,4 +1,39 @@
-# Sprint 3 testing — real two-device media validation
+# Testing — browser-host migration
+
+## Browser host implementation and media acceptance
+
+The current first milestone is the browser capability probe at
+`/media-capabilities`; the Electron procedures and results later in this
+document are historical and do not establish browser compatibility.
+
+1. Start Redis, FastAPI, and the Next.js website using the existing development
+   commands below.
+2. On desktop Chrome and normal-mode Android Chrome, open
+   `http://<web-host>:3000/media-capabilities` (use HTTPS for a deployed
+   non-loopback origin).
+3. Select an actual local MP4 with moving video and audible audio. Confirm
+   selection does not start capture, then press **Start capture test**.
+4. Record browser/OS versions, file container and codecs, video/audio track
+   readiness and settings, decoded-frame counter progression, RMS during an
+   audible section, pause/resume/seek results, and ended tracks after **Stop
+   capture and tracks**. Repeat after leaving the page.
+5. Repeat on iOS Safari as a separate investigation. Do not infer its behavior
+   from Chrome. Enter results in
+   `BROWSER_MEDIA_COMPATIBILITY.md`; do not mark a target supported from API
+   presence or automated mocks alone.
+
+The host page uses the existing FastAPI room/session contract, selects a local
+file, captures separate movie tracks, and publishes them through LiveKit only
+after an explicit Start action. Guests subscribe to the named movie tracks and
+playback updates use the existing authenticated WebSocket. The automated test
+below validates the mocked website room flow only; it does not prove real media
+capture, publication, guest receipt, or audible sound.
+
+The product owner reports that a guest in a second local browser session
+received decoded movie video and playing audio through LiveKit. This is
+owner-reported local evidence; the workspace did not independently reproduce
+it, and it does not establish physical-device, cross-network, or cloud
+deployment behavior.
 
 ## Automated checks
 
@@ -19,22 +54,39 @@ member movie publish grants, permissions, room capacity, and authorization of
 playback events. Shared media tests cover SDK connection failure, successful
 publication/subscription events, the movie permission guard, capture capability,
 and cleanup. They do not prove a connection to an external LiveKit service.
+Host-specific automated coverage verifies that incomplete capture is cleaned
+up, duplicate movie publication is rejected, the server-issued participant ID
+is stored for role-aware website UI, and selecting a file does not
+auto-publish. These checks do not replace physical-device testing.
 
-## Development setup
+## Physical browser acceptance still required
+
+| Acceptance target                                        | Status                              |
+| -------------------------------------------------------- | ----------------------------------- |
+| Two local browser sessions, remote movie video and audio | Owner-reported pass; not reproduced |
+| Android Chrome host, normal mobile mode, real local MP4  | Not tested                          |
+| Desktop Chrome host, real local MP4                      | Not tested                          |
+| Separate physical guest sees/hears movie                 | Not tested                          |
+| Pause, resume, seek, playback rate, and host leave       | Not tested                          |
+| Different networks, reconnect, camera/microphone         | Not tested                          |
+| iOS Safari                                               | Separate investigation; not tested  |
+
+## Existing development setup
 
 1. Copy `.env.example` to `.env` if needed and configure Redis, API CORS,
    `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET`.
 2. Start Redis with `pnpm dev:infra`.
 3. Start FastAPI with `pnpm dev:api`.
-4. Start the website with `pnpm dev` and the Windows host with
-   `pnpm dev:desktop`.
-5. In Electron, create a room, select an MP4 with video and audio, enable host
-   camera/microphone explicitly, and click **Play & publish**.
-6. On a second device, open the website invite, join by room code, explicitly
-   enable guest camera/microphone, and use **Enable audio** if autoplay is
-   blocked.
+4. Start the website with `pnpm dev`.
 
-## Quick same-Wi-Fi movie test
+The Electron application is deprecated. Do not use it as acceptance evidence
+for the active browser-host product.
+
+## Historical Electron same-Wi-Fi test (deprecated)
+
+The following legacy procedure and acceptance tables document previous
+Electron experiments only. They are retained for history and are not the
+current product test. Use the browser capability gate above.
 
 The root `.env` must contain Redis settings and a configured LiveKit Cloud
 `wss://` URL, API key, and API secret. Keep the key and secret in FastAPI only;

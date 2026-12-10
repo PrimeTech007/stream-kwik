@@ -1,8 +1,8 @@
 # Architecture decisions
 
-Historical decisions are retained below to preserve project context. ADR-009 is
-the current approved architecture for the personal-use MVP and supersedes
-conflicting earlier backend and platform decisions.
+Historical decisions are retained below to preserve project context. ADR-010
+is the current approved product/client architecture; ADR-009 remains the
+approved backend and room-session foundation.
 
 ## ADR-001 — TypeScript monorepo
 
@@ -50,8 +50,7 @@ conflicting earlier backend and platform decisions.
 
 - **Decision:** Start with responsive web/PWA, not native apps.
 - **Reason:** Validate cross-device requirements before native clients.
-- **Status:** Superseded by ADR-009. The website remains the guest-join client;
-  a Windows Electron host is planned.
+- **Status:** Superseded by ADR-009, then updated by ADR-010.
 
 ## ADR-008 — Treat Stitch preview URLs as non-durable assets
 
@@ -91,3 +90,27 @@ conflicting earlier backend and platform decisions.
 - **Migration impact:** Extend existing shared/validation packages; add
   `services/api`; preserve PostgreSQL Compose configuration under an opt-in
   profile; do not delete data, migrations, UI, or design references.
+
+## ADR-010 — Browser-only host client
+
+- **Date:** 2026-12-10
+- **Status:** Approved
+- **Context:** The product decision is that hosts and guests use one Next.js
+  website, and mobile hosting is mandatory. Electron cannot provide the active
+  host architecture or browser compatibility evidence.
+- **Decision:** Preserve Next.js, FastAPI, Redis, LiveKit, existing room
+  creation/join authorization, and playback synchronization. Implement the
+  complete host experience without waiting for manual device testing. The host
+  selects a local file, captures media in the browser, and publishes through
+  LiveKit only after an explicit user action and successful browser capability
+  checks. The original file is not uploaded. Physical target-browser and
+  second-device results are required before claiming compatibility or
+  production readiness. Electron is deprecated but retained until browser
+  functionality is verified.
+- **Consequences:** Browser API presence alone does not establish support.
+  Android Chrome and desktop Chrome require actual track, frame, audio,
+  playback, and cleanup evidence; iOS Safari is a separate investigation.
+  Do not substitute unverified Web Audio routing for missing captured audio.
+- **Migration impact:** Reuse the browser-compatible `@stream-kwik/media`
+  package and existing FastAPI session/token contracts. Do not add another
+  backend, media provider, database, hosting provider, or Electron feature.

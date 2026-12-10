@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Link2, UsersRound } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { LiveKitGuestMedia } from "@/components/livekit-guest-media";
+import { LiveKitHostMedia } from "@/components/livekit-host-media";
 import { Button } from "@/components/ui/button";
 import {
   ApiClientError,
   createWebSocketTicket,
   getRoom,
+  getRoomParticipantId,
   getRoomWebSocketUrl,
   leaveRoom,
 } from "@/lib/api";
@@ -91,7 +93,18 @@ export function RoomLobby({ roomId }: RoomLobbyProps) {
   const [roomError, setRoomError] = useState("");
   const [actionNotice, setActionNotice] = useState("");
   const [leaving, setLeaving] = useState(false);
+  const [localParticipantId, setLocalParticipantId] = useState<string | null>(
+    null,
+  );
+  const [participantSessionLoaded, setParticipantSessionLoaded] =
+    useState(false);
   const socketRef = useRef<WebSocket | null>(null);
+
+  useEffect(() => {
+    setParticipantSessionLoaded(false);
+    setLocalParticipantId(getRoomParticipantId(roomId));
+    setParticipantSessionLoaded(true);
+  }, [roomId]);
 
   const applyRoomEvent = useCallback((event: RoomEvent) => {
     setRoom((current) => {
@@ -251,6 +264,12 @@ export function RoomLobby({ roomId }: RoomLobbyProps) {
     },
     [],
   );
+  const isHost = Boolean(
+    room && localParticipantId && room.hostParticipantId === localParticipantId,
+  );
+  const localParticipant = room?.participants.find(
+    (participant) => participant.id === localParticipantId,
+  );
 
   async function copyInvitation() {
     setActionNotice("");
@@ -384,16 +403,32 @@ export function RoomLobby({ roomId }: RoomLobbyProps) {
               Watch together
             </h2>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-text-secondary">
-              LiveKit carries the host&apos;s published movie and camera tracks.
-              Local movie selection is available only in the Windows host app.
+              Host movie, camera, and microphone tracks use separate LiveKit
+              publications. The original movie stays on the host device.
             </p>
           </section>
 
-          <LiveKitGuestMedia
-            room={room}
-            roomId={roomId}
-            onPlaybackUpdate={sendPlaybackUpdate}
-          />
+          {room && participantSessionLoaded && isHost && localParticipant ? (
+            <LiveKitHostMedia
+              room={room}
+              roomId={roomId}
+              participant={localParticipant}
+              controlsConnected={connectionState === "connected"}
+              onPlaybackUpdate={sendPlaybackUpdate}
+            />
+          ) : room && participantSessionLoaded && localParticipant ? (
+            <LiveKitGuestMedia
+              room={room}
+              roomId={roomId}
+              onPlaybackUpdate={sendPlaybackUpdate}
+            />
+          ) : (
+            <p className="rounded-lg border border-border bg-surface p-4 text-sm text-text-secondary">
+              {participantSessionLoaded
+                ? "This browser session is not associated with a room participant. Rejoin using the room code."
+                : "Loading your secure room session…"}
+            </p>
+          )}
 
           <section className="hidden items-center justify-between gap-4 rounded-lg border border-border bg-surface p-4 lg:flex">
             <p className="text-sm text-text-secondary">

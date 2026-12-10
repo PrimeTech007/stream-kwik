@@ -8,17 +8,18 @@ application for 2–6 people, including the host. The product promise is:
 
 ## Audience and devices
 
-The initial host client is planned for Windows Electron. Friends join with a
-room code through the existing responsive Next.js website. Android is a future
-client and is not part of this sprint.
+Hosts and guests use the same responsive Next.js website in normal mobile and
+desktop browsers. Mobile hosting is a product requirement, subject to actual
+browser capture validation. Electron is deprecated and retained only until
+browser functionality is verified.
 
 ## Core flow
 
-Host creates a temporary private room → shares its code/link → guests join with
-a display name and avatar → participants see live room presence and permissions
-→ host starts a media experience after the real media integration is complete.
-Room state reconnects through an authenticated session while its Redis TTL is
-active.
+Host creates a temporary private room and receives a host session → selects a
+local video file without uploading it → explicitly starts streaming after
+browser capability checks → shares the room code/link → guests join with
+individual sessions and see live room presence and permissions. Room state
+reconnects through an authenticated session while its Redis TTL is active.
 
 ## Product scope
 
@@ -28,15 +29,15 @@ active.
 - Redis-backed temporary room, participant, and presence state.
 - FastAPI HTTP endpoints and authenticated WebSocket application events.
 - LiveKit/WebRTC audio/video media plane with server-issued short-lived tokens.
-- Existing Next.js and Stitch design remain the guest join experience.
+- Existing Next.js and Stitch design remain the host and guest experience.
+- Local movie data remains in the host browser; no original movie upload.
 - Light-first design with semantic dark theme support.
 
 ## Postponed or out of scope
 
 - PostgreSQL/Prisma persistence, user accounts, and permanent room history.
-- Windows Electron implementation in Sprint 1; Android is postponed.
-- Movie media transport, temporary upload, and claims that streaming works
-  before a second device receives actual audio/video.
+- Electron hosting, temporary upload, and claims that streaming works before
+  browser capture and second-device receipt are verified.
 - Public room discovery, OTT/DRM integration, payments, and permanent media
   storage.
 
@@ -60,6 +61,10 @@ active.
    reconnection are reported truthfully.
 8. No API credentials, raw session credentials, or media bytes are written to
    Redis logs, WebSocket events, or frontend bundles.
+9. The host can select a local file with a browser file picker; selection alone
+   never starts capture or publication.
+10. Host movie video/audio are published separately only after an explicit
+    Start Streaming action and server-authorized host session.
 
 ## Acceptance and quality
 

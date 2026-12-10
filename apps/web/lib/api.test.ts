@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ApiClientError,
   createRoom,
+  getRoomParticipantId,
   getRoomWebSocketUrl,
   joinRoom,
 } from "./api";
@@ -148,6 +149,36 @@ describe("room API client", () => {
       participantLimit: 6,
       playbackPermission: "host",
     });
+  });
+
+  it("stores the server-issued participant id for host UI role selection", async () => {
+    const storedValues = new Map<string, string>();
+    vi.stubGlobal("window", {
+      location: { href: "http://localhost:3000/rooms/create" },
+      sessionStorage: {
+        setItem: (key: string, value: string) => storedValues.set(key, value),
+        getItem: (key: string) => storedValues.get(key) ?? null,
+      },
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        response({
+          room: roomPayload,
+          participant: roomPayload.participants[0],
+          sessionCredential: "one-time-test-session",
+        }),
+      ),
+    );
+
+    await createRoom({
+      name: "Movie night",
+      privacy: "private",
+      participantLimit: 6,
+      playbackPermission: "host",
+    });
+
+    expect(getRoomParticipantId(roomCode)).toBe(hostId);
   });
 
   it("sends the guest display name and avatar to the room-code join endpoint", async () => {

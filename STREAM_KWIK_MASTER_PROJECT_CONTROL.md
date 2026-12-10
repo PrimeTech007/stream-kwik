@@ -7,7 +7,31 @@
 > **Workspace:** `P:\streamkwik`  
 > **Stitch reference ZIP:** `P:\streamkwik\stitch_stream_kwik_ui_guide.zip`  
 > **Default product theme:** Light  
-> **Last updated:** 2026-12-06
+> **Last updated:** 2026-12-10
+
+## Current approved product decision — browser-only hosting
+
+This decision supersedes conflicting platform and media-source instructions in
+the historical baseline below. Stream Kwik is a browser-based watch-party
+platform: hosts and guests use the same Next.js website, and mobile hosting is
+mandatory. Preserve Next.js, FastAPI, Redis, LiveKit, current room/session
+authorization, shared packages, and playback synchronization. Do not add a
+backend, media provider, database, hosting provider, or original-file upload.
+
+The host selects a local video in the browser and explicitly starts publishing
+captured video/audio through LiveKit. Implement the flow without waiting for
+manual device testing; API presence or a UI/build is not proof of working
+capture. Android Chrome and desktop Chrome require actual track, frame, audio,
+playback, cleanup, and remote guest receipt evidence before compatibility or
+completion claims. iOS Safari is investigated separately and must not be
+claimed without testing. Electron under `apps/desktop` is deprecated, but its
+source must be preserved until browser functionality is verified. Do not
+change the permanent DigitalOcean migration plan.
+
+See ADR-010 in `docs/DECISIONS.md` and the current phase gates in
+`docs/ROADMAP.md`. When an instruction below conflicts with this decision,
+follow this decision; the conflicting section remains historical context, not
+active scope.
 
 ---
 
@@ -72,7 +96,7 @@ Do not provide vague statements such as “everything is done” without evidenc
 
 ## 1.1 Product vision
 
-**Stream Kwik** is a private cross-platform watch-party and video-conferencing application for 2–6 participants, including the host. The approved personal-use MVP is account-free, with a Windows Electron host, room-code website guests, a FastAPI backend, temporary Redis room state, and LiveKit/WebRTC media.
+**Stream Kwik** is a private browser-based watch-party platform for 2–6 participants, including the host. Hosts and guests use the same Next.js website, with a FastAPI backend, temporary Redis room state, and LiveKit/WebRTC media. Electron is deprecated and retained only until browser functionality is verified.
 
 **Product promise:** Watch together. Wherever you are.
 
@@ -84,8 +108,7 @@ The product should make remote shared entertainment feel effortless, natural, an
 2. The host shares an invitation link or room code.
 3. Other people join from desktop, tablet, Android, or iPhone.
 4. The host chooses one of two content sources:
-   - Select a local video file from their device.
-   - Upload a video temporarily to the platform's configured object storage.
+   - Select a local video file from their device; the original file is not uploaded.
 5. Participants enter the room and watch the same content.
 6. Authorized participants can play, pause, seek, and interact according to room permissions.
 7. Participants can communicate through voice, text chat, and emoji reactions.
@@ -98,11 +121,11 @@ The product should make remote shared entertainment feel effortless, natural, an
 | Product name | Stream Kwik |
 | Audience | People watching together remotely |
 | Participants | 2–6 people per room, including host |
-| Platforms | Windows Electron host; website guests; Android future |
-| Delivery | Existing responsive website plus planned Windows Electron host |
+| Platforms | Same responsive website for hosts and guests; mobile hosting required |
+| Delivery | Existing responsive Next.js website |
 | Voice/video | LiveKit/WebRTC media; optional mic/camera and push-to-talk permissions |
 | Account requirement | No login/account for initial personal-use MVP |
-| Video source | Host-selected local file OR temporary upload |
+| Video source | Host-selected local file captured and published by the browser |
 | Playback | Shared authoritative state |
 | Permissions | Host and configurable participant controls |
 | Theme | Light first; dark theme supported |
@@ -154,7 +177,7 @@ Do not merely scale desktop UI down to mobile.
 
 ### Journey A — create room and watch
 
-Landing → Create room → Configure room → Room lobby → Select local file or upload → Media preparation → Participants ready → Countdown → Cinema room.
+Landing → Create room → Configure room → Room lobby → Select local file → Verify browser capability → Explicitly start streaming → Participants watch together.
 
 ### Journey B — join an existing room
 
@@ -164,9 +187,12 @@ Invitation link / room code → Login or guest entry → Display name/avatar →
 
 Connection lost → Show reconnecting state → Reauthenticate/rejoin room → Verify membership → Fetch authoritative room state → Rejoin voice if permitted → Reconcile playback.
 
-### Journey D — temporary upload
+### Journey D — mobile browser host
 
-Host selects upload mode → Validate file → Request upload authorization → Upload directly to object storage using signed URL(s) → Confirm upload → Validate media metadata → Attach asset to room → Participants stream authorized asset.
+Host opens the same website on mobile → Creates a room and receives a host
+session → Selects a local file → Reviews capability and foreground/background
+limitations → Explicitly starts streaming → Leaves or ends the room and browser
+tracks are stopped.
 
 ### Journey E — local file mode
 
@@ -367,7 +393,8 @@ Use concise, sentence-case labels:
 
 - Existing pnpm TypeScript monorepo; keep current Next.js application and UI.
 - One FastAPI backend at `services/api`; do not add Fastify or duplicate backends.
-- Windows Electron host planned under `apps/desktop`; Android is postponed.
+- `apps/web` is the active host and guest client. `apps/desktop` is deprecated,
+  preserved source only, until browser hosting is verified.
 - Account-free initial personal-use MVP with server-issued room sessions.
 - Redis is the source of truth for temporary room and presence state.
 - PostgreSQL/Prisma persistence is postponed; preserve configuration and history.
@@ -400,7 +427,7 @@ Do not prematurely create many microservices.
 | Database | Postponed for personal-use MVP | No SQL persistence in initial runtime |
 | ORM | Prisma postponed | No Prisma dependency in initial runtime |
 | Ephemeral state | Redis | Temporary room, permissions, sessions, presence |
-| Upload storage | S3-compatible object storage | Temporary uploaded video |
+| Local media | Browser File API, object URL, HTMLMediaElement capture | Local movie capture; no file upload |
 | Validation | Zod | Runtime validation |
 | Tests | Vitest + Playwright | Unit, integration, E2E |
 | Containers | Docker / Docker Compose | Reproducible local/prod services |
@@ -436,9 +463,9 @@ Desktop / Android / iOS Browsers
  Redis temporary state         LiveKit / WebRTC
  rooms, sessions, presence     audio/video media
 
-Temporary upload flow:
-Browser -> FastAPI authorization -> Signed object-storage upload
-       -> Media validation/metadata -> Room-authorized playback
+Local media flow:
+Browser file picker -> object URL -> media element capture
+       -> separate LiveKit video/audio tracks -> authorized room participants
 ```
 
 This is a logical diagram. Do not assume media bytes pass through FastAPI or
@@ -461,7 +488,7 @@ stream-kwik/
 │   │   ├── stores/
 │   │   ├── lib/
 │   │   └── public/
-│   ├── desktop/           # Planned Windows Electron host
+│   ├── desktop/           # Deprecated; preserve until browser host is verified
 │   └── android/           # Future; not implemented
 ├── services/
 │   └── api/               # FastAPI application backend
@@ -817,19 +844,14 @@ Do not assume browser compatibility based on desktop Chrome alone.
 - TURN relay may increase bandwidth and operational costs.
 - Seeking may require a media pipeline that supports the chosen file/track strategy.
 
-If local mode cannot be supported on a device, show a clear capability message and offer temporary upload mode. Do not silently pretend the feature works.
+If local browser capture cannot be verified on a device, show a clear
+capability limitation and do not claim that hosting works. Temporary upload is
+not an approved fallback.
 
-## 9.2 Mode B — temporary upload
+## 9.2 Temporary upload — out of scope under the current product decision
 
-Expected flow:
-1. Client requests upload authorization.
-2. API checks room membership and permission.
-3. API issues a short-lived signed upload URL or multipart upload configuration.
-4. Browser uploads directly to object storage.
-5. API confirms upload completion.
-6. Worker or service validates metadata and, if required, transcodes/normalizes supported media.
-7. Asset becomes available to room participants through authorized access.
-8. Asset is deleted after configured expiry/session lifecycle.
+Do not implement this historical flow. The selected original movie file must
+not be uploaded. Local browser capture and LiveKit are the approved media path.
 
 Requirements:
 - File size limits.
@@ -1226,7 +1248,8 @@ Exit gate:
 - Transport decision recorded in `docs/MEDIA_ARCHITECTURE.md`.
 - No claim of universal browser support.
 
-If the local-file approach is not viable on a target device, implement a clear fallback to temporary upload.
+If local-file capture is not viable on a target device, record the limitation
+and stop the rollout for that device; do not introduce a file-upload fallback.
 
 ## Phase 5 — Playback synchronization
 
@@ -1502,7 +1525,8 @@ Reason: Match supplied design and preserve accessible daylight UI.
 
 ### ADR-007 — PWA-first (superseded)
 Decision: The website remains the guest-join client; the host will use a Windows
-Electron app. Android is postponed. See ADR-009 in `docs/DECISIONS.md`.
+Electron app. Android is postponed. See ADR-009 in `docs/DECISIONS.md`;
+ADR-010 supersedes the platform decision and makes browser hosting active.
 
 Any reversal or significant modification requires a new ADR with:
 - Context.
