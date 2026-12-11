@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Link2, UsersRound } from "lucide-react";
+import { ArrowLeft, Link2 } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { RoomSocialPanel } from "@/components/room-social-panel";
 import { Brand } from "@/components/brand";
 import { LiveKitGuestMedia } from "@/components/livekit-guest-media";
 import { LiveKitHostMedia } from "@/components/livekit-host-media";
@@ -18,75 +20,16 @@ import {
 } from "@/lib/api";
 import type { Room, RoomEvent } from "@stream-kwik/shared";
 import { roomEventSchema } from "@stream-kwik/validation";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
 type RoomLobbyProps = {
   roomId: string;
 };
 
-function ParticipantPanel({ room }: { room: Room | null }) {
-  return (
-    <Card className="shadow-none">
-      <CardHeader>
-        <div className="flex items-center justify-between gap-3">
-          <CardTitle className="font-heading text-xl">Participants</CardTitle>
-          <UsersRound
-            aria-hidden="true"
-            className="size-5 text-text-secondary"
-          />
-        </div>
-        <CardDescription className="leading-6">
-          Live room participants and their connection state.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        {room?.participants.length ? (
-          <ul className="flex flex-col gap-3">
-            {room.participants.map((participant) => (
-              <li
-                key={participant.id}
-                className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background p-3"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">
-                    {participant.displayName}
-                    {participant.id === room.hostParticipantId ? " · Host" : ""}
-                  </p>
-                  <p className="text-xs text-text-secondary">
-                    {participant.isOnline ? "In room" : "Reconnecting"}
-                  </p>
-                </div>
-                <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs text-text-secondary">
-                  {participant.role === "HOST"
-                    ? "Host"
-                    : participant.role === "CO_HOST"
-                      ? "Co-host"
-                      : "Participant"}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="rounded-lg border border-dashed border-border bg-background p-4 text-sm text-text-secondary">
-            {room
-              ? "No participants are currently listed."
-              : "Loading participants…"}
-          </p>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
 export function RoomLobby({ roomId }: RoomLobbyProps) {
   const router = useRouter();
   const [room, setRoom] = useState<Room | null>(null);
+  const [chatMessages, setChatMessages] = useState<Extract<RoomEvent, { type: "chat.message" }>[]>([]);
+  const [roomReactions, setRoomReactions] = useState<Extract<RoomEvent, { type: "reaction.received" }>[]>([]);
   const [connectionState, setConnectionState] = useState<
     "connecting" | "connected" | "reconnecting" | "failed"
   >("connecting");
@@ -101,12 +44,22 @@ export function RoomLobby({ roomId }: RoomLobbyProps) {
   const socketRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
+    setChatMessages([]);
+    setRoomReactions([]);
     setParticipantSessionLoaded(false);
     setLocalParticipantId(getRoomParticipantId(roomId));
     setParticipantSessionLoaded(true);
   }, [roomId]);
 
   const applyRoomEvent = useCallback((event: RoomEvent) => {
+    if (event.type === "chat.message") {
+      setChatMessages((messages) => [...messages.slice(-99), event]);
+      return;
+    }
+    if (event.type === "reaction.received") {
+      setRoomReactions((reactions) => [...reactions.slice(-19), event]);
+      return;
+    }
     setRoom((current) => {
       if (!current) return current;
       switch (event.type) {
@@ -142,9 +95,7 @@ export function RoomLobby({ roomId }: RoomLobbyProps) {
             : { ...current, playbackState: event.playbackState };
         case "room.ended":
           return { ...current, status: "ENDED" };
-        case "chat.message":
-        case "reaction.received":
-          return current;
+
       }
     });
   }, []);
@@ -264,6 +215,16 @@ export function RoomLobby({ roomId }: RoomLobbyProps) {
     },
     [],
   );
+  const sendSocialEvent = useCallback((payload: Record<string, string>) => {
+    const currentSocket = socketRef.current;
+    if (!currentSocket || currentSocket.readyState !== WebSocket.OPEN) {
+      setActionNotice("Chat and reactions are unavailable while reconnecting.");
+      return false;
+    }
+    currentSocket.send(JSON.stringify(payload));
+    return true;
+  }, []);
+
   const isHost = Boolean(
     room && localParticipantId && room.hostParticipantId === localParticipantId,
   );
@@ -302,8 +263,8 @@ export function RoomLobby({ roomId }: RoomLobbyProps) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="border-b border-border bg-surface">
+    <div className="sk-room-shell flex flex-col">
+      <header className="sk-room-header">
         <div className="mx-auto hidden min-h-20 max-w-7xl items-center justify-between gap-6 px-6 py-3 lg:flex">
           <div className="flex min-w-0 items-center gap-5">
             <Brand />
@@ -328,6 +289,7 @@ export function RoomLobby({ roomId }: RoomLobbyProps) {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle />
             <Button
               variant="outline"
               size="lg"
@@ -366,6 +328,7 @@ export function RoomLobby({ roomId }: RoomLobbyProps) {
               </p>
             </div>
           </div>
+          <ThemeToggle />
           <Button
             variant="secondary"
             size="lg"
@@ -379,8 +342,8 @@ export function RoomLobby({ roomId }: RoomLobbyProps) {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full min-w-0 max-w-7xl flex-1 flex-col gap-6 px-4 pt-6 pb-28 sm:px-6 sm:pt-8 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6 lg:pb-8">
-        <div className="flex min-w-0 flex-col gap-5 lg:col-span-8">
+      <main className="sk-room-main">
+        <div className="sk-room-stage">
           {roomError && (
             <p
               role="alert"
@@ -412,6 +375,15 @@ export function RoomLobby({ roomId }: RoomLobbyProps) {
             <LiveKitHostMedia
               room={room}
               roomId={roomId}
+              chatDrawer={
+                <RoomSocialPanel
+                  room={room}
+                  localParticipantId={localParticipantId}
+                  messages={chatMessages}
+                  onSend={sendSocialEvent}
+                  mobile
+                />
+              }
               participant={localParticipant}
               controlsConnected={connectionState === "connected"}
               onPlaybackUpdate={sendPlaybackUpdate}
@@ -420,6 +392,16 @@ export function RoomLobby({ roomId }: RoomLobbyProps) {
             <LiveKitGuestMedia
               room={room}
               roomId={roomId}
+              reactions={roomReactions}
+              chatDrawer={
+                <RoomSocialPanel
+                  room={room}
+                  localParticipantId={localParticipantId}
+                  messages={chatMessages}
+                  onSend={sendSocialEvent}
+                  mobile
+                />
+              }
               onPlaybackUpdate={sendPlaybackUpdate}
             />
           ) : (
@@ -441,16 +423,27 @@ export function RoomLobby({ roomId }: RoomLobbyProps) {
             </p>
           </section>
           <div className="lg:hidden">
-            <ParticipantPanel room={room} />
+            <RoomSocialPanel
+              room={room}
+              localParticipantId={localParticipantId}
+              messages={chatMessages}
+              onSend={sendSocialEvent}
+              mobile
+            />
           </div>
         </div>
 
-        <aside className="hidden lg:col-span-4 lg:block">
-          <ParticipantPanel room={room} />
+        <aside className="hidden min-w-0 lg:block">
+          <RoomSocialPanel
+            room={room}
+            localParticipantId={localParticipantId}
+            messages={chatMessages}
+            onSend={sendSocialEvent}
+          />
         </aside>
       </main>
 
-      <footer className="sticky bottom-0 border-t border-border bg-surface/95 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+      <footer className="sk-mobile-action-bar">
         <p
           id="prepare-unavailable"
           className="mb-2 text-center text-xs text-text-secondary"

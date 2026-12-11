@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Camera,
   CameraOff,
@@ -8,7 +8,7 @@ import {
   MicOff,
   Play,
 } from "lucide-react";
-import type { Room, RoomParticipant } from "@stream-kwik/shared";
+import type { Room, RoomEvent, RoomParticipant } from "@stream-kwik/shared";
 import {
   captureMovieTracks,
   LiveKitMediaSession,
@@ -19,11 +19,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { getLiveKitToken } from "@/lib/api";
 import { MoviePlayer } from "@/components/movie-player";
+import { FloatingCamera } from "@/components/floating-camera";
 import { seekMovieBy } from "@/lib/playback-controls";
 
 type Props = {
   room: Room;
   roomId: string;
+  reactions?: Extract<RoomEvent, { type: "reaction.received" }>[];
+  chatDrawer?: ReactNode;
   participant: RoomParticipant;
   controlsConnected: boolean;
   onPlaybackUpdate: (
@@ -142,6 +145,8 @@ export function LiveKitHostMedia({
   participant,
   controlsConnected,
   onPlaybackUpdate,
+  reactions = [],
+  chatDrawer,
 }: Props) {
   const sessionRef = useRef<LiveKitMediaSession | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -644,10 +649,10 @@ export function LiveKitHostMedia({
 
   return (
     <section
-      className="flex w-full min-w-0 flex-col gap-4"
+      className="sk-room-stage w-full"
       aria-label="Host media controls"
     >
-      <div className="flex min-w-0 flex-col gap-4 overflow-hidden rounded-xl border border-on-player-surface/15 bg-player-surface p-3 text-on-player-surface sm:p-4">
+      <div className="sk-panel flex min-w-0 flex-col gap-4 overflow-hidden p-3 sm:p-4">
         <header className="flex min-w-0 flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h3 className="font-heading text-xl font-semibold">Host media</h3>
@@ -794,10 +799,30 @@ export function LiveKitHostMedia({
               </Button>
             </div>
           }
+          reactions={reactions}
+          participants={room.participants}
+          chatDrawer={chatDrawer}
+          floatingOverlay={
+            <div className="sk-camera-stack">
+              {remoteCameraTracks.map((item, index) => (
+                <FloatingCamera
+                  key={trackKey(item)}
+                  id={item.participant.identity}
+                  name={room.participants.find((person) => person.id === item.participant.identity)?.displayName ?? "Guest"}
+                  index={index}
+                >
+                  <RemoteVideo item={item} />
+                </FloatingCamera>
+              ))}
+            </div>
+          }
           participantsPanel={
             <div className="grid gap-2">
-              {remoteCameraTracks.map((item) => (
-                <RemoteVideo key={trackKey(item)} item={item} />
+              {room.participants.map((person) => (
+                <div key={person.id} className="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-2 text-sm text-white">
+                  <span className="truncate">{person.displayName}{person.id === participant.id ? " (You)" : ""}</span>
+                  <span className="text-xs text-white/60">{remoteCameraTracks.some((item) => item.participant.identity === person.id) ? "Camera on" : "Camera off"}</span>
+                </div>
               ))}
             </div>
           }

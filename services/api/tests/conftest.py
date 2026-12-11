@@ -8,6 +8,20 @@ from app.core.config import Settings
 from app.main import create_app
 
 
+@pytest.fixture(autouse=True)
+def isolate_external_service_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep developer machine credentials from changing deterministic API tests."""
+    for name in (
+        "REDIS_URL",
+        "LIVEKIT_URL",
+        "LIVEKIT_API_KEY",
+        "LIVEKIT_API_SECRET",
+        "NODE_ENV",
+        "VERCEL_ENV",
+    ):
+        monkeypatch.delenv(name, raising=False)
+
+
 @pytest.fixture
 def api_client() -> Iterator[tuple[TestClient, fakeredis.aioredis.FakeRedis]]:
     redis = fakeredis.aioredis.FakeRedis(decode_responses=True)

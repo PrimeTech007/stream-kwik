@@ -21,6 +21,8 @@ import {
   type ReactNode,
 } from "react";
 
+import type { RoomEvent, RoomParticipant } from "@stream-kwik/shared";
+
 const playbackRates = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 type Props = {
@@ -42,6 +44,10 @@ type Props = {
   onPlaybackRateChange?: (rate: number) => void;
   fullscreenExtras?: ReactNode;
   participantsPanel?: ReactNode;
+  floatingOverlay?: ReactNode;
+  chatDrawer?: ReactNode;
+  reactions?: Extract<RoomEvent, { type: "reaction.received" }>[];
+  participants?: RoomParticipant[];
 };
 
 function formatTime(positionMs: number | null) {
@@ -101,6 +107,10 @@ export function MoviePlayer({
   onPlaybackRateChange,
   fullscreenExtras,
   participantsPanel,
+  floatingOverlay,
+  chatDrawer,
+  reactions = [],
+  participants = [],
 }: Props) {
   const playerRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -110,6 +120,7 @@ export function MoviePlayer({
   const [nativeFullscreen, setNativeFullscreen] = useState(false);
   const [fallbackFullscreen, setFallbackFullscreen] = useState(false);
   const [participantsOpen, setParticipantsOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [scrubPositionMs, setScrubPositionMs] = useState<number | null>(null);
   const [fullscreenNotice, setFullscreenNotice] = useState("");
 
@@ -274,13 +285,11 @@ useEffect(() => {
     ? "fixed inset-0 z-[100] flex h-[100dvh] w-screen flex-col overflow-hidden rounded-none bg-black text-white"
     : "relative w-full min-w-0 text-white";
   const frameClassName = isFullscreen
-    ? "relative min-h-0 w-full flex-1 overflow-hidden bg-black"
-    : "relative aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-black shadow-xl";
-  const participantsClassName = isFullscreen
-    ? participantsOpen
-      ? "absolute right-3 top-14 z-30 max-h-[65dvh] w-[min(20rem,calc(100vw-1.5rem))] overflow-auto rounded-xl border border-white/15 bg-black/85 p-3 shadow-2xl backdrop-blur-md"
-      : "hidden"
-    : "mt-3";
+    ? "sk-player-shell relative min-h-0 w-full flex-1 overflow-hidden rounded-none bg-black"
+    : "sk-player-shell relative aspect-video w-full overflow-hidden";
+  const participantsClassName = participantsOpen
+    ? "absolute right-3 top-14 z-30 max-h-[65dvh] w-[min(20rem,calc(100vw-1.5rem))] overflow-auto rounded-xl border border-white/15 bg-black/85 p-3 shadow-2xl backdrop-blur-md"
+    : "hidden";
 
   return (
     <div
@@ -299,6 +308,44 @@ useEffect(() => {
     >
       <div className={frameClassName}>
         {children}
+        {floatingOverlay && (
+          <div className="sk-camera-layer" aria-label="Floating participant cameras">
+            {floatingOverlay}
+          </div>
+        )}
+        {reactions.length > 0 && (
+          <div className="sk-movie-reaction-layer" aria-live="polite" aria-label="Live reactions">
+            {reactions.slice(-8).map((reaction, index) => {
+              const sender = participants.find((person) => person.id === reaction.participantId);
+              return (
+                <span
+                  key={`${reaction.createdAt}-${reaction.participantId}-${index}`}
+                  className="sk-movie-reaction"
+                  style={{ left: `${12 + ((index * 17) % 76)}%`, animationDelay: `${(index % 3) * 90}ms` }}
+                  title={sender?.displayName ?? "Participant"}
+                >
+                  {reaction.reaction}
+                </span>
+              );
+            })}
+          </div>
+        )}
+        {isFullscreen && chatDrawer && (
+          <>
+            <button
+              type="button"
+              className="sk-fullscreen-chat-handle"
+              aria-label={chatOpen ? "Close chat" : "Open chat"}
+              aria-expanded={chatOpen}
+              onClick={() => setChatOpen((open) => !open)}
+            >
+              <span />
+            </button>
+            <aside className={`sk-fullscreen-chat-drawer ${chatOpen ? "is-open" : ""}`} aria-label="Room chat">
+              {chatDrawer}
+            </aside>
+          </>
+        )}
         {fullscreenNotice && isFullscreen && (
           <p
             role="status"
@@ -318,11 +365,11 @@ useEffect(() => {
             </div>
           )}
 
-          {participantsPanel && isFullscreen && (
+          {participantsPanel && (
             <ControlButton
               label={participantsOpen ? "Hide participants" : "Show participants"}
               onClick={() => setParticipantsOpen((open) => !open)}
-              className="pointer-events-auto absolute right-3 top-3 size-11"
+              className="pointer-events-auto absolute right-3 top-3 size-10"
             >
               {participantsOpen ? (
                 <X className="size-5" aria-hidden="true" />
@@ -495,7 +542,7 @@ useEffect(() => {
       </div>
 
       {participantsPanel && (
-        <div className={participantsClassName}>
+        <div className={`${participantsClassName} ${isFullscreen ? "" : "top-12"}`}>
           <div className="mb-2 flex items-center justify-between gap-2">
             <p className="text-sm font-semibold text-white">
               Participants on camera

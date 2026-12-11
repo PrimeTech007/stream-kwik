@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Camera, CameraOff, Mic, MicOff, Volume2 } from "lucide-react";
-import type { Room as RoomContract } from "@stream-kwik/shared";
+import type { Room as RoomContract, RoomEvent } from "@stream-kwik/shared";
 import {
   LiveKitMediaSession,
   Track,
@@ -11,11 +11,14 @@ import {
 } from "@stream-kwik/media";
 import { Button } from "@/components/ui/button";
 import { MoviePlayer } from "@/components/movie-player";
+import { FloatingCamera } from "@/components/floating-camera";
 import { getLiveKitToken } from "@/lib/api";
 
 type Props = {
   room: RoomContract | null;
   roomId: string;
+  reactions?: Extract<RoomEvent, { type: "reaction.received" }>[];
+  chatDrawer?: ReactNode;
   onPlaybackUpdate: (
     status: "playing" | "paused",
     positionMs: number,
@@ -180,7 +183,7 @@ function AttachedAudio({
   return <audio ref={elementRef} autoPlay />;
 }
 
-export function LiveKitGuestMedia({ room, roomId, onPlaybackUpdate }: Props) {
+export function LiveKitGuestMedia({ room, roomId, onPlaybackUpdate, reactions = [], chatDrawer }: Props) {
   const sessionRef = useRef<LiveKitMediaSession | null>(null);
   const [mediaState, setMediaState] =
     useState<MediaConnectionState>("connecting");
@@ -456,7 +459,7 @@ export function LiveKitGuestMedia({ room, roomId, onPlaybackUpdate }: Props) {
   }, [room, canChangeRate, mediaState, onPlaybackUpdate, currentStatus, positionMs]);
 
   return (
-    <section className="flex w-full min-w-0 flex-col gap-4" aria-label="Live media">
+    <section className="sk-room-stage w-full" aria-label="Live media">
       <MoviePlayer
         isPlaying={currentStatus === "playing"}
         currentTimeMs={positionMs}
@@ -480,13 +483,30 @@ export function LiveKitGuestMedia({ room, roomId, onPlaybackUpdate }: Props) {
             </Button>
           </div>
         }
-        participantsPanel={
-          <div className="grid gap-3 sm:grid-cols-2">
-            {cameraTracks.map((item) => (
-              <figure key={trackKey(item)} className="rounded-xl border border-white/10 bg-black/30 p-2">
+        reactions={reactions}
+        participants={room?.participants ?? []}
+        chatDrawer={chatDrawer}
+        floatingOverlay={
+          <div className="sk-camera-stack">
+            {cameraTracks.map((item, index) => (
+              <FloatingCamera
+                key={trackKey(item)}
+                id={trackKey(item)}
+                name={room?.participants.find((person) => person.id === item.participant.identity)?.displayName ?? "Guest"}
+                index={index}
+              >
                 <AttachedVideo item={item} onMediaError={reportMediaError} />
-                <figcaption className="px-1 pt-2 text-sm font-medium text-white">{item.participant.name || "Participant"}</figcaption>
-              </figure>
+              </FloatingCamera>
+            ))}
+          </div>
+        }
+        participantsPanel={
+          <div className="grid gap-2">
+            {(room?.participants ?? []).map((person) => (
+              <div key={person.id} className="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-2 text-sm text-white">
+                <span className="truncate">{person.displayName}</span>
+                <span className="text-xs text-white/60">{cameraTracks.some((item) => item.participant.identity === person.id) ? "Camera on" : "Camera off"}</span>
+              </div>
             ))}
           </div>
         }
